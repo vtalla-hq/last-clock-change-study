@@ -32,6 +32,7 @@ def machine():
 
 def main(runs):
     times = {"duckdb": [], "spark": []}
+    busy = os.getloadavg()[0]
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp, "load.parquet")  # a local copy, so the Windows drive isn't what gets timed
         shutil.copy(SRC, src)
@@ -46,7 +47,10 @@ def main(runs):
                 total = time.perf_counter() - start
                 times[engine].append((total, float(re.search(r": ([\d.]+) s", done.stdout)[1])))
                 kept[engine] = duckdb.sql(f"SELECT count(*) FROM '{out}/**/*.parquet'").fetchall()[0][0]
-        assert kept["duckdb"] == kept["spark"], kept
+        both = [f"(SELECT * FROM read_parquet('{tmp}/{e}/**/*.parquet', hive_partitioning = true))" for e in times]
+        for a, b in (both, both[::-1]):
+            if duckdb.sql(f"FROM {a} EXCEPT ALL FROM {b}").fetchall():
+                raise SystemExit("the two engines wrote different rows; a timing would mean nothing")
         size = src.stat().st_size / 1e6
 
     med = {e: [statistics.median(t[i] for t in ts) for i in (0, 1)] for e, ts in times.items()}
@@ -57,9 +61,10 @@ def main(runs):
 Written by `python spark/timing.py {runs}` on {date.today()}. Don't edit by hand.
 
 - **Machine:** {machine()}
+- **Other work on it:** load average {busy:.1f} before the first run (0 is idle)
 - **Input:** `data/staged/load.parquet`, {rows:,} rows, {size:.1f} MB
-- **Output:** {kept['duckdb']:,} rows from each engine, in folders by region and year
-- **Command timed:** `python spark/history.py <engine> <input> <output>`, a new process every time
+- **Output:** {kept['duckdb']:,} rows from each engine, checked to be identical, in folders by region and year
+- **Command timed, one after the other, {runs} times each:** `python spark/history.py <engine> <input> <output>`
 
 | Engine | Median, whole command (s) | Median, job only (s) | Each run, whole command (s) |
 |---|---|---|---|
