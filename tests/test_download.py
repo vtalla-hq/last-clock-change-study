@@ -61,3 +61,8 @@ def test_january_still_fetches_last_year():
 def test_names_are_unique():
     names = [s[0] for s in d.sources(datetime(2026, 12, 26), backfill=True)]
     assert len(names) == len(set(names))
+
+
+def test_live_mode_skips_slow_sources(web):
+    d.main(live=True)
+    assert results(web) == []  # the fake source is a daily one

@@ -3,16 +3,17 @@
     python ingest/download.py             # whatever is due (safe to run any time)
     python ingest/download.py --force     # everything, due or not
     python ingest/download.py --backfill  # history too (needed once)
+    python ingest/download.py --live      # only the feeds that vanish within days
 
 A changed file becomes a new timestamped copy; nothing is ever overwritten.
 Every attempt, including failures, is a row in data/raw/manifest.csv.
 """
-import csv, gzip, hashlib, re, sys, time, urllib.parse, urllib.request
+import csv, gzip, hashlib, os, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+RAW = Path(os.environ.get("RAW_DIR") or Path(__file__).resolve().parents[1] / "data" / "raw")
 FIELDS = ["fetched_at_utc", "name", "result", "bytes", "sha256", "path", "url", "error"]
 MAGIC = {"xls": b"\xd0\xcf\x11\xe0", "json": b"{"}  # csv: anything but an HTML error page
 
@@ -108,7 +109,7 @@ def save(raw, name, ext, body, now, last_sha):
     return "new", sha, path.relative_to(raw).as_posix()
 
 
-def main(force=False, backfill=False):
+def main(force=False, backfill=False, live=False):
     RAW.mkdir(parents=True, exist_ok=True)
     manifest, now = RAW / "manifest.csv", datetime.now(timezone.utc)
     last = {}  # name -> last good row
@@ -118,7 +119,10 @@ def main(force=False, backfill=False):
     today, broken = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0), []
     jobs = list(sources(today, backfill))
     try:
-        jobs += bch_yearly(range(2001, today.year + 1) if backfill else {month(today, -1).year, today.year})
+        if live:
+            jobs = [j for j in jobs if j[3] < 20]
+        else:
+            jobs += bch_yearly(range(2001, today.year + 1) if backfill else {month(today, -1).year, today.year})
     except Exception as e:
         broken.append(dict(name="bch_yearly_index", result="failed", url=BCH_PAGE, error=repr(e)))
 
@@ -154,4 +158,4 @@ def main(force=False, backfill=False):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--force" in sys.argv, "--backfill" in sys.argv))
+    sys.exit(main("--force" in sys.argv, "--backfill" in sys.argv, "--live" in sys.argv))
