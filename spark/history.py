@@ -5,7 +5,7 @@
 
 Both engines do the same job: keep the newest fetched copy of each source, region and hour,
 then replace out/ completely. Choosing between sources is left to dbt.
-Needs Java 17 or 21 for Spark. On Windows, run it in WSL.
+Install spark/requirements.txt first; Spark also needs Java 17 or 21. On Windows, run it in WSL.
 """
 import sys
 import time

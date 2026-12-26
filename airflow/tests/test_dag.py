@@ -13,8 +13,8 @@ from airflow.dag_processing.dagbag import DagBag
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "airflow"))
 sys.path.insert(0, str(REPO / "airflow" / "dags"))
-import check_fresh
-import last_clock_change
+import check_fresh  # noqa: E402
+import last_clock_change  # noqa: E402
 
 
 @pytest.fixture(scope="module")
