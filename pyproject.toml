@@ -1,0 +1,30 @@
+[project]
+name = "last-clock-change"
+version = "0.1.0"
+description = "Did staying on daylight time change electricity use in BC and Alberta?"
+requires-python = "==3.12.*"
+dependencies = []  # ingest/download.py must run on plain Python
+
+[dependency-groups]
+ingest = [
+    "pandas==3.1.2",
+    "pyarrow==27.0.0",
+    "tzdata==2026.6",
+    "xlrd==2.0.2",
+]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+dbt = []       # filled by the warehouse
+analysis = []  # filled by the analysis
+
+[tool.uv]
+package = false
+default-groups = ["ingest", "dev"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
