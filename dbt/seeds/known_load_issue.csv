@@ -1,0 +1,51 @@
+region,kind,from_utc,to_utc,reason
+ON,odd_value,2003-08-14 20:00:00,2003-08-15 09:00:00,Northeast blackout of 14 August 2003: the low or negative readings are real records
+ON_EAST,odd_value,2003-08-14 21:00:00,2003-08-14 23:00:00,Northeast blackout of 14 August 2003: the low or negative readings are real records
+ON_NORTHEAST,odd_value,2003-08-14 21:00:00,2003-08-15 00:00:00,Northeast blackout of 14 August 2003: the low or negative readings are real records
+ON_WEST,odd_value,2003-08-15 00:00:00,2003-08-15 03:00:00,Northeast blackout of 14 August 2003: the low or negative readings are real records
+ON_ESSA,odd_value,2003-08-15 06:00:00,2003-08-15 11:00:00,Northeast blackout of 14 August 2003: the low or negative readings are real records
+ON_BRUCE,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_EAST,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_ESSA,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_NIAGARA,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_NORTHEAST,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_NORTHWEST,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_OTTAWA,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_SOUTHWEST,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_TORONTO,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_WEST,missing,2016-05-29 09:00:00,2016-05-29 20:00:00,Every zone is 0 in IESO's zonal file
+ON_BRUCE,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_EAST,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_ESSA,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_NIAGARA,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_NORTHEAST,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_NORTHWEST,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_OTTAWA,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_SOUTHWEST,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_TORONTO,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_WEST,missing,2016-10-31 05:00:00,2016-11-01 05:00:00,Every zone is 0 in IESO's zonal file
+ON_NIAGARA,odd_value,2018-09-13 17:00:00,2018-09-13 18:00:00,Negative in IESO's zonal file with Southwest high in the same hour; kept as published
+ON_NIAGARA,odd_value,2018-09-18 17:00:00,2018-09-18 18:00:00,Negative in IESO's zonal file with Southwest high in the same hour; kept as published
+QC,missing,2019-06-21 18:00:00,2019-06-23 11:00:00,Blank in Hydro-Quebec's history file
+QC,missing,2019-11-03 04:00:00,2019-11-03 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+QC,missing,2019-11-11 18:00:00,2019-11-11 22:00:00,Blank in Hydro-Quebec's history file
+QC,missing,2020-11-01 04:00:00,2020-11-01 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+QC,missing,2021-11-07 04:00:00,2021-11-07 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+QC,missing,2022-01-01 04:00:00,2022-01-01 05:00:00,Hydro-Quebec's history file dates this row 2023
+QC,missing,2022-11-06 04:00:00,2022-11-06 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+QC,missing,2023-11-05 04:00:00,2023-11-05 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+QC,missing,2024-11-03 04:00:00,2024-11-03 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+ON,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_BRUCE,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_EAST,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_ESSA,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_NIAGARA,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_NORTHEAST,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_NORTHWEST,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_OTTAWA,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_SOUTHWEST,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_TORONTO,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+ON_WEST,missing,2025-05-01 05:00:00,2025-05-01 06:00:00,IESO's files have no hour 1 for this date
+QC,missing,2025-11-02 04:00:00,2025-11-02 06:00:00,"Both 1:00 rows of the fall change share one stamp in Hydro-Quebec's history file, so ingest drops them"
+QC,missing,2026-09-09 04:00:00,2026-09-13 04:00:00,Missing from Statistics Canada's scrape
+QC,missing,2026-11-01 05:00:00,2026-11-01 06:00:00,Missing from Statistics Canada's scrape; the repeated hour

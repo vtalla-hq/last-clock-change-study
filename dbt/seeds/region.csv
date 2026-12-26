@@ -1,0 +1,16 @@
+region,region_name,region_type,province,clock_region,panel_role,plausible_min_mw,plausible_max_mw,ref_city,ref_latitude,ref_longitude
+BC,British Columbia (BC Hydro balancing authority),province,BC,BC,treated,2500,15000,Vancouver,49.28,-123.12
+AB,Alberta (AESO internal load),province,AB,AB,treated,4000,15000,Calgary,51.05,-114.07
+ON,Ontario,province,ON,ON,,8000,30000,Toronto,43.65,-79.38
+QC,Quebec,province,QC,QC,secondary_comparison,9000,48000,Montreal,45.50,-73.57
+ON_EX_NW,Ontario minus its Northwest zone,derived,ON,ON,comparison,8000,30000,Toronto,43.65,-79.38
+ON_NORTHWEST,Ontario zone: Northwest,zone,ON,ON_NORTHWEST,,1,2000,,,
+ON_NORTHEAST,Ontario zone: Northeast,zone,ON,ON,,1,4000,,,
+ON_OTTAWA,Ontario zone: Ottawa,zone,ON,ON,,1,4000,,,
+ON_EAST,Ontario zone: East,zone,ON,ON,,1,4000,,,
+ON_TORONTO,Ontario zone: Toronto,zone,ON,ON,,1,14000,,,
+ON_ESSA,Ontario zone: Essa,zone,ON,ON,,1,4000,,,
+ON_BRUCE,Ontario zone: Bruce,zone,ON,ON,,-1000,1000,,,
+ON_SOUTHWEST,Ontario zone: Southwest,zone,ON,ON,,1,8000,,,
+ON_NIAGARA,Ontario zone: Niagara,zone,ON,ON,,1,2500,,,
+ON_WEST,Ontario zone: West,zone,ON,ON,,1,5000,,,

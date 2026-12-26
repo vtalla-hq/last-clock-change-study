@@ -1,0 +1,18 @@
+[project]
+name = "last-clock-change-dbt"
+version = "0.1.0"
+requires-python = "==3.13.*"
+# dbt-snowflake is an optional group: that target has never been run.
+dependencies = [
+  "dbt-core==1.12.8",
+  "dbt-duckdb==1.12.0",
+  "duckdb==2.0.1",
+  "tzdata==2026.6",
+  "holidays==0.111",
+]
+
+[dependency-groups]
+snowflake = ["dbt-snowflake==1.12.6"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,317 @@
+version: 2
+
+models:
+  - name: dim_region
+    description: Regions in the data, plus the derived ON_EX_NW. From seeds/region.csv.
+    columns:
+      - name: region
+        description: Region code.
+        data_tests: [unique, not_null]
+      - name: region_name
+        description: Plain name.
+      - name: region_type
+        description: province, zone or derived.
+        data_tests:
+          - accepted_values: {arguments: {values: [province, zone, derived]}}
+      - name: province
+        description: Province whose weather, holidays and price apply.
+        data_tests: [not_null]
+      - name: clock_region
+        description: >
+          Which dim_clock_rule rows give local time. BC's rule is the one most of BC follows; the
+          northeast and southeast differ. The Northwest zone spans two time zones: its rule is the
+          Central Time part's, which stopped changing. Thunder Bay, on Eastern Time, still changes.
+        data_tests: [not_null]
+      - name: panel_role
+        description: treated, comparison or secondary_comparison in ANALYSIS_PLAN.md; empty if not in the panel.
+      - name: plausible_min_mw
+        description: Lower sanity limit for load. A judgement, not a statistic.
+      - name: plausible_max_mw
+        description: Upper sanity limit for load. A judgement, not a statistic.
+      - name: ref_city
+        description: City used for the descriptive sunrise and sunset.
+      - name: ref_latitude
+        description: Its latitude, degrees north.
+      - name: ref_longitude
+        description: Its longitude, degrees east (negative in Canada).
+
+  - name: dim_clock_rule
+    description: >
+      Which offset from UTC applied where and when, 2001 to 2027. scripts/make_seeds.py reads it from
+      the pinned tzdata package. Models get local time only through this table, so DuckDB's own
+      timezone rules are never used.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [clock_region, valid_from_utc]}
+    columns:
+      - name: clock_region
+        description: BC, AB, ON, QC or ON_NORTHWEST.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [BC, AB, "ON", QC, ON_NORTHWEST]}}
+      - name: tz_name
+        description: Timezone database name.
+      - name: valid_from_utc
+        description: First instant the rule applies.
+        data_tests: [not_null]
+      - name: valid_to_utc
+        description: First instant it no longer applies.
+        data_tests: [not_null]
+      - name: utc_offset_hours
+        description: Hours added to UTC to get local time.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [-8, -7, -6, -5, -4], quote: false}}
+      - name: abbreviation
+        description: >
+          Label only. From 1 November 2026 BC and Alberta keep their offset under a new abbreviation,
+          so that row starts without the clocks moving. The legal dates were earlier in 2026.
+      - name: tzdata_release
+        description: Timezone database release the rules came from.
+
+  - name: fct_load_hour
+    description: >
+      Hourly demand, one row per region and hour: the latest version from the highest-priority source
+      (seeds/load_source.csv).
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, hour_start_utc]}
+    columns:
+      - name: region
+        description: Region code.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_region'), field: region}}
+      - name: hour_start_utc
+        description: Start of the hour, UTC.
+        data_tests: [not_null]
+      - name: local_date
+        description: Local date at the start of the hour.
+        data_tests: [not_null]
+      - name: local_hour
+        description: Local hour at the start of the hour, 0 to 23. Repeats on a 25-hour day.
+        data_tests:
+          - not_null
+          - in_range: {arguments: {min_value: 0, max_value: 23}}
+      - name: utc_offset_hours
+        description: Offset used, from dim_clock_rule.
+        data_tests: [not_null]
+      - name: load_mw
+        description: Average demand over the hour, megawatts.
+        data_tests: [not_null]
+      - name: source
+        description: Feed the value came from.
+      - name: version_count
+        description: Distinct values this source has published for the hour, in order. 1 means never revised.
+        data_tests:
+          - in_range: {arguments: {min_value: 1, max_value: 1000}}
+      - name: version_fetched_at_utc
+        description: When this value was first downloaded.
+      - name: raw_path
+        description: File it was first seen in.
+      - name: raw_sha256
+        description: That file's checksum.
+
+  - name: fct_load_revision
+    description: One row each time a source changed a value it had already published.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, source, hour_start_utc, version_number]}
+    columns:
+      - name: region
+        description: Region code.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_region'), field: region}}
+      - name: source
+        description: Feed that made the change.
+      - name: hour_start_utc
+        description: Hour whose value changed.
+      - name: version_number
+        description: 2 for the first change, then up.
+        data_tests:
+          - in_range: {arguments: {min_value: 2, max_value: 1000}}
+      - name: previous_load_mw
+        description: Value before.
+        data_tests: [not_null]
+      - name: load_mw
+        description: Value after.
+      - name: change_mw
+        description: After minus before.
+      - name: revision_fetched_at_utc
+        description: When the new value was first downloaded.
+      - name: raw_path
+        description: File holding the new value.
+      - name: raw_sha256
+        description: That file's checksum.
+
+  - name: dim_weather
+    description: >
+      Weather by province and hour. Each station is weighted by the 2021 census population of its
+      metropolitan area (seeds/weather_station.csv; Statistics Canada table 98-10-0003). BC: Vancouver,
+      Victoria, Abbotsford, Kelowna. Alberta: Calgary, Edmonton. Ontario: Toronto, Ottawa (including
+      Gatineau), Hamilton, London. Quebec: Montreal, Quebec City. If a station is missing, the others
+      are reweighted; below 40% of the weight the value is null.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, hour_utc]}
+    columns:
+      - name: region
+        description: Province code.
+        data_tests: [not_null]
+      - name: hour_utc
+        description: Hour, UTC.
+        data_tests: [not_null]
+      - name: temp_c
+        description: Weighted temperature, Celsius.
+      - name: dew_point_c
+        description: Weighted dew point, Celsius.
+      - name: station_count
+        description: Stations with a temperature that hour.
+      - name: weight_coverage
+        description: Share of the population weight those stations carry.
+        data_tests:
+          - in_range: {arguments: {min_value: 0, max_value: 1}}
+      - name: hours_observed_24h
+        description: Hours with a temperature among the 24 ending with this one.
+        data_tests:
+          - in_range: {arguments: {min_value: 0, max_value: 24}}
+      - name: heating_degrees_24h
+        description: Average over the 24 hours ending with this one of max(18 - temperature, 0). Null under 18 observed hours.
+        data_tests:
+          - in_range: {arguments: {min_value: 0, max_value: 75}}
+      - name: cooling_degrees_24h
+        description: Same for max(temperature - 18, 0).
+        data_tests:
+          - in_range: {arguments: {min_value: 0, max_value: 32}}
+
+  - name: mart_analysis_panel
+    description: >
+      Input for the regression in ANALYSIS_PLAN.md. One row per region (BC, AB, ON_EX_NW, QC), local date
+      and local hour, from 56 days before the first Sunday in November to the day before the second Sunday
+      in March, 2007 onward. Date zero is excluded. There is no daylight control, on purpose. The two
+      descriptive_ columns are for explaining results afterwards and must stay out of the model.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, local_date, local_hour]}
+    columns:
+      - name: region
+        data_type: varchar
+        description: BC, AB, ON_EX_NW or QC.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [BC, AB, ON_EX_NW, QC]}}
+      - name: panel_role
+        data_type: varchar
+        description: treated, comparison or secondary_comparison.
+        data_tests: [not_null]
+      - name: year
+        data_type: integer
+        description: Year of the November date zero. January to March rows belong to the year before.
+        data_tests: [not_null]
+      - name: local_date
+        data_type: date
+        description: Local date.
+        data_tests: [not_null]
+      - name: days_from_change
+        data_type: integer
+        description: Days since the first Sunday in November. Never 0.
+        data_tests:
+          - not_null
+          - in_range: {arguments: {min_value: -56, max_value: 132}}
+          - accepted_values: {arguments: {values: [-1, 1], quote: false}, config: {where: "days_from_change between -1 and 1"}}
+      - name: plan_window
+        data_type: varchar
+        description: >
+          pre_check (days -56 to -29), before (-28 to -1), after_primary (1 to 28), after_to_january
+          (29 to 31 January), after_to_march (the rest).
+        data_tests:
+          - accepted_values: {arguments: {values: [pre_check, before, after_primary, after_to_january, after_to_march]}}
+      - name: is_after
+        data_type: boolean
+        description: Whether the date is after date zero.
+      - name: is_treated_province
+        data_type: boolean
+        description: True for BC and AB in every year. The 2026 interaction is left to the analysis.
+      - name: local_hour
+        data_type: integer
+        description: Local clock hour at the start of the hour, 0 to 23.
+        data_tests:
+          - in_range: {arguments: {min_value: 0, max_value: 23}}
+      - name: hour_start_utc
+        data_type: timestamp
+        description: Same hour in UTC.
+      - name: load_mw
+        data_type: double
+        description: Average demand, megawatts.
+        data_tests:
+          - not_null
+          - in_range: {arguments: {min_value: 1, max_value: 50000}}
+      - name: temp_c
+        data_type: double
+        description: Province temperature that hour. Null where no weather is loaded.
+      - name: heating_degrees_24h
+        data_type: double
+        description: Heating degrees, 24-hour trailing average, base 18 C.
+      - name: cooling_degrees_24h
+        data_type: double
+        description: Cooling degrees, 24-hour trailing average, base 18 C.
+      - name: is_holiday
+        data_type: boolean
+        description: Statutory holiday in that province on its own calendar date; substitute weekdays aren't marked.
+      - name: weekday
+        data_type: integer
+        description: 1 Monday to 7 Sunday.
+        data_tests:
+          - in_range: {arguments: {min_value: 1, max_value: 7}}
+      - name: price_cad_mwh
+        data_type: double
+        description: Electricity price in the province that hour. Null where none is published.
+      - name: descriptive_sunrise_local_hour
+        data_type: double
+        description: NOT A MODEL INPUT. Sunrise at the reference city, in local clock hours.
+      - name: descriptive_sunset_local_hour
+        data_type: double
+        description: NOT A MODEL INPUT. Sunset at the reference city, in local clock hours.
+
+unit_tests:
+  - name: latest_version_and_best_source_win
+    description: The newest version is kept, and a higher-priority source beats a newer lower one.
+    model: fct_load_hour
+    given:
+      - input: ref('int_load_version')
+        rows:
+          - {region: BC, source: bch, hour_start_utc: "2026-11-01 09:00:00", version_number: 1, version_count: 2, load_mw: 100}
+          - {region: BC, source: bch, hour_start_utc: "2026-11-01 09:00:00", version_number: 2, version_count: 2, load_mw: 110}
+          - {region: QC, source: hfed, hour_start_utc: "2026-11-01 06:00:00", version_number: 1, version_count: 1, load_mw: 200}
+          - {region: QC, source: hq_live, hour_start_utc: "2026-11-01 06:00:00", version_number: 3, version_count: 3, load_mw: 999}
+      - input: ref('load_source')
+        rows:
+          - {source: bch_yearly, priority: 1}
+          - {source: hfed, priority: 2}
+          - {source: hq_live, priority: 3}
+      - input: ref('dim_region')
+        rows:
+          - {region: BC, clock_region: BC}
+          - {region: QC, clock_region: QC}
+      - input: ref('dim_clock_rule')
+        rows:
+          - {clock_region: BC, valid_from_utc: "2026-11-01 09:00:00", valid_to_utc: "2028-01-01 00:00:00", utc_offset_hours: -7}
+          - {clock_region: QC, valid_from_utc: "2026-03-08 07:00:00", valid_to_utc: "2026-11-01 06:00:00", utc_offset_hours: -4}
+          - {clock_region: QC, valid_from_utc: "2026-11-01 06:00:00", valid_to_utc: "2027-03-14 07:00:00", utc_offset_hours: -5}
+    expect:
+      rows:
+        - {region: BC, hour_start_utc: "2026-11-01 09:00:00", local_date: "2026-11-01", local_hour: 2, load_mw: 110, version_count: 2}
+        - {region: QC, hour_start_utc: "2026-11-01 06:00:00", local_date: "2026-11-01", local_hour: 1, load_mw: 200, version_count: 1}
+
+  - name: revisions_skip_the_first_version
+    model: fct_load_revision
+    given:
+      - input: ref('int_load_version')
+        rows:
+          - {region: BC, source: bch, hour_start_utc: "2025-01-01 00:00:00", version_number: 1, load_mw: 100, previous_load_mw: null}
+          - {region: BC, source: bch, hour_start_utc: "2025-01-01 00:00:00", version_number: 2, load_mw: 90, previous_load_mw: 100}
+    expect:
+      rows:
+        - {region: BC, hour_start_utc: "2025-01-01 00:00:00", version_number: 2, previous_load_mw: 100, load_mw: 90, change_mw: -10}

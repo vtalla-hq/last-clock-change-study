@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: int_load_version
+    description: >
+      One row per real version of a region-hour within one source. Fetching the same value again
+      isn't a new version; a value that changes and changes back is three.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, source, hour_start_utc, version_number]}
+  - name: int_load_panel_region
+    description: Hourly load for BC, AB, QC and ON_EX_NW (Ontario minus its Northwest zone).
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, hour_start_utc]}
+  - name: int_clock_change_date
+    description: First Sunday in November (date zero) per year from 2007, and the next second Sunday in March.
+    columns:
+      - name: event_year
+        description: Year of the November date.
+        data_tests: [unique, not_null]
+  - name: int_expected_load_hour
+    description: Every hour each region should have between its first and last loaded hour. Used by tests.
+  - name: int_daylight
+    description: Sunrise and sunset by region and local date. Descriptive only.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [region, local_date]}
+
+unit_tests:
+  - name: a_new_version_needs_a_changed_value
+    description: Same value fetched twice is one version; A, B, A is three; sources don't mix.
+    model: int_load_version
+    given:
+      - input: ref('stg_load')
+        rows:
+          # unchanged on the second fetch
+          - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 00:00:00", load_mw: 100, fetched_at_utc: "2025-01-02 00:00:00", raw_path: a}
+          - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 00:00:00", load_mw: 100, fetched_at_utc: "2025-01-03 00:00:00", raw_path: b}
+          # corrected, repeated, then corrected back
+          - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", load_mw: 100, fetched_at_utc: "2025-01-02 00:00:00", raw_path: a}
+          - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", load_mw: 110, fetched_at_utc: "2025-01-03 00:00:00", raw_path: b}
+          - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", load_mw: 110, fetched_at_utc: "2025-01-04 00:00:00", raw_path: c}
+          - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", load_mw: 100, fetched_at_utc: "2025-01-05 00:00:00", raw_path: d}
+          # two publishers that disagree
+          - {source: hfed, region: QC, hour_start_utc: "2025-01-01 00:00:00", load_mw: 200, fetched_at_utc: "2025-01-02 00:00:00", raw_path: a}
+          - {source: hq_live, region: QC, hour_start_utc: "2025-01-01 00:00:00", load_mw: 201, fetched_at_utc: "2025-01-03 00:00:00", raw_path: b}
+    expect:
+      rows:
+        - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 00:00:00", version_number: 1, version_count: 1, load_mw: 100, previous_load_mw: null, raw_path: a}
+        - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", version_number: 1, version_count: 3, load_mw: 100, previous_load_mw: null, raw_path: a}
+        - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", version_number: 2, version_count: 3, load_mw: 110, previous_load_mw: 100, raw_path: b}
+        - {source: bch_yearly, region: BC, hour_start_utc: "2025-01-01 01:00:00", version_number: 3, version_count: 3, load_mw: 100, previous_load_mw: 110, raw_path: d}
+        - {source: hfed, region: QC, hour_start_utc: "2025-01-01 00:00:00", version_number: 1, version_count: 1, load_mw: 200, previous_load_mw: null, raw_path: a}
+        - {source: hq_live, region: QC, hour_start_utc: "2025-01-01 00:00:00", version_number: 1, version_count: 1, load_mw: 201, previous_load_mw: null, raw_path: b}
+
+  - name: on_ex_nw_is_ontario_minus_northwest
+    description: Subtract the same UTC hour, take Ontario's local time, and leave out hours missing a part.
+    model: int_load_panel_region
+    given:
+      - input: ref('fct_load_hour')
+        rows:
+          - {region: "ON", hour_start_utc: "2026-10-01 12:00:00", local_date: "2026-10-01", local_hour: 8, load_mw: 15000}
+          - {region: ON_NORTHWEST, hour_start_utc: "2026-10-01 12:00:00", local_date: "2026-10-01", local_hour: 7, load_mw: 500}
+          - {region: ON_TORONTO, hour_start_utc: "2026-10-01 12:00:00", local_date: "2026-10-01", local_hour: 8, load_mw: 5000}
+          - {region: "ON", hour_start_utc: "2026-10-01 13:00:00", local_date: "2026-10-01", local_hour: 9, load_mw: 15100}
+          - {region: ON_NORTHWEST, hour_start_utc: "2026-10-01 14:00:00", local_date: "2026-10-01", local_hour: 9, load_mw: 510}
+          - {region: BC, hour_start_utc: "2026-10-01 12:00:00", local_date: "2026-10-01", local_hour: 5, load_mw: 6000}
+    expect:
+      rows:
+        - {region: ON_EX_NW, hour_start_utc: "2026-10-01 12:00:00", local_date: "2026-10-01", local_hour: 8, load_mw: 14500}
+        - {region: BC, hour_start_utc: "2026-10-01 12:00:00", local_date: "2026-10-01", local_hour: 5, load_mw: 6000}

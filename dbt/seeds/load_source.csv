@@ -1,0 +1,9 @@
+source,priority,label_clock,description
+bch_yearly,1,local_hour_ending,BC Hydro yearly file
+bch_current,2,local_hour_ending,BC Hydro current-month file
+aeso,1,local_hour_ending,AESO Alberta internal load
+ieso_demand,1,est_hour_ending,IESO Ontario demand
+ieso_zonal,1,est_hour_ending,IESO zonal demand
+hq_history,1,utc_hour_ending,Hydro-Quebec history file
+hfed,2,utc_hour_start,Statistics Canada scrape of the Hydro-Quebec live feed
+hq_live,3,utc_hour_start,Hydro-Quebec live feed

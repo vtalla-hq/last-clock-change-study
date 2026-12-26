@@ -1,0 +1,19 @@
+name: last_clock_change
+version: "1.0.0"
+config-version: 2
+profile: last_clock_change
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  last_clock_change:
+    staging: {+materialized: view}
+    intermediate: {+materialized: table}
+    marts: {+materialized: table}
+seeds:
+  last_clock_change: {+quote_columns: false}
+vars:
+  degree_base_c: 18  # Environment Canada's base for heating and cooling degree days

@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: staged
+    description: >
+      Output of ingest/parse.py, described in docs/CONTRACT.md. On DuckDB these are Parquet files in
+      STAGED_DIR, which run.py sets. On Snowflake they'd be tables in schema RAW (untested).
+    schema: "{{ 'RAW' if target.type == 'snowflake' else 'main' }}"
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('STAGED_DIR', '../data/staged') }}/{name}.parquet')"
+    tables:
+      - name: load
+        description: Hourly demand. Every fetched version of a row is kept.
+      - name: price
+        description: Hourly electricity price.
+      - name: weather
+        description: Hourly station readings from Environment and Climate Change Canada.

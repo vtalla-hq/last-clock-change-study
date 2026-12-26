@@ -1,0 +1,23 @@
+last_clock_change:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'target/last_clock_change.duckdb') }}"
+      threads: 4
+      settings:
+        memory_limit: 4GB
+
+    # UNTESTED: no Snowflake account exists, so this target has never connected or run.
+    # It needs `uv sync --group snowflake`, and the three staged Parquet files copied into
+    # tables RAW.LOAD, RAW.PRICE and RAW.WEATHER first; nothing here does that copy.
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'ANALYTICS') }}"
+      threads: 4
