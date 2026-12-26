@@ -8,7 +8,15 @@
 A changed file becomes a new timestamped copy; nothing is ever overwritten.
 Every attempt, including failures, is a row in data/raw/manifest.csv.
 """
-import csv, gzip, hashlib, os, re, sys, time, urllib.parse, urllib.request
+import csv
+import gzip
+import hashlib
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -25,6 +33,7 @@ AESO = ("http://ets.aeso.ca/ets_web/ip/Market/Reports/HistoricalPoolPriceReportS
         "?beginDate={:%m%d%Y}&endDate={:%m%d%Y}&contentType=csv")  # endDate is exclusive; https is refused
 IESO = "https://reports-public.ieso.ca/public/"
 HQ = "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/{}/exports/csv"
+HQ_JSON = "https://www.hydroquebec.com/data/documents-donnees/donnees-ouvertes/json/demande.json"
 HFED = ("https://api.statcan.gc.ca/hfed-dehf/sdmx/rest/data/CCEI,DF_HFED_QC,1.0/all"
         "?dimensionAtObservation=AllDimensions&format=csvfilewithlabels&startPeriod={:%Y-%m-%d}&endPeriod={:%Y-%m-%d}")
 # The API, not the bulk CSV: only the API gives UTC, and the "local standard time" of
@@ -79,7 +88,7 @@ def sources(today, backfill=False):
     prev, end = month(today, -1), today + timedelta(days=1)
     years = range(2001, today.year + 1) if backfill else sorted({prev.year, today.year})
     yield "hq_live_15min", "csv", HQ.format("demande-electricite-quebec"), 5
-    yield "hq_live_official", "json", "https://www.hydroquebec.com/data/documents-donnees/donnees-ouvertes/json/demande.json", 5
+    yield "hq_live_official", "json", HQ_JSON, 5
     yield "bch_current_hourly", "xls", BCH_DOCS + "CurrentHourlyBALoad.xls", 5
     yield "aeso_recent", "csv", AESO.format(prev, end), 20
     for y in years:
@@ -91,7 +100,8 @@ def sources(today, backfill=False):
             yield f"aeso_{y}", "csv", AESO.format(datetime(y, 1, 1), datetime(y + 1, 1, 1)), 20
     first = datetime(2026, 1, 1) if backfill else prev
     while first <= today:
-        yield f"hfed_qc_{first:%Y_%m}", "csv", HFED.format(first, month(first, 1)), 20
+        # HFED stops at 23:00 on the day before endPeriod, so ask for a day too many or lose 45 minutes
+        yield f"hfed_qc_{first:%Y_%m}", "csv", HFED.format(first, month(first, 1) + timedelta(days=1)), 20
         first = month(first, 1)
     for place, cid in STATIONS.items():
         yield f"eccc_{place}", "csv", ECCC.format(cid, prev, end), 20
@@ -155,7 +165,8 @@ def main(force=False, backfill=False, live=False):
             row["bytes"] = len(body)
             if not looks_right(ext, body):
                 raise ValueError(f"not a real {ext}: {body[:60]!r}")
-            row["result"], row["sha256"], row["path"] = save(RAW, name, ext, body, now, last.get(name, {}).get("sha256"))
+            before = last.get(name, {}).get("sha256")
+            row["result"], row["sha256"], row["path"] = save(RAW, name, ext, body, now, before)
         except Exception as e:
             row.update(result="failed", error=repr(e))
         return row
