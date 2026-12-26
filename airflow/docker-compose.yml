@@ -1,0 +1,32 @@
+# One container, one machine. From the repo root (in WSL on Windows):
+#   docker compose -f airflow/docker-compose.yml up -d      start; UI at http://localhost:8080
+#   docker compose -f airflow/docker-compose.yml down       stop; add -v to forget past runs too
+name: last-clock-change-airflow
+services:
+  airflow:
+    image: apache/airflow:slim-3.4.1-python3.12@sha256:905da62be50f8121ff4ee61efd567bf196ac575dd86f5fce487fdb53ef06f4f8
+    command: standalone  # Airflow's all-in-one mode, meant for one person's machine
+    restart: "no"  # never comes back by itself after a reboot
+    user: "${AIRFLOW_UID:-50000}:0"  # on native Linux: AIRFLOW_UID=$(id -u)
+    init: true
+    mem_limit: 4g
+    ports: ["127.0.0.1:8080:8080"]  # no login below, so this machine only
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /repo/airflow/dags
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__API__WORKERS: "1"
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+      AIRFLOW__USAGE_DATA_COLLECTION__ENABLED: "false"
+      REPO_DIR: /repo
+      PYTHONDONTWRITEBYTECODE: "1"
+      UV_CACHE_DIR: /opt/airflow/uv-cache
+      UV_PYTHON_INSTALL_DIR: /opt/airflow/uv-python
+    volumes:
+      - ..:/repo
+      - home:/opt/airflow  # run history (SQLite), logs and the two Python environments
+volumes:
+  home:
