@@ -25,10 +25,10 @@ SOURCES = [
     ("headline", "The effect on daily use, its range and the call, by the rule in ANALYSIS_PLAN.md",
      "mart_analysis_panel"),
     ("hourly", "The effect at each local hour, with the largest hourly effect in any fake year", "mart_analysis_panel"),
-    ("profile", "Average demand by local hour, 28 days before and after", "mart_analysis_panel"),
+    ("profile", "Average demand by local hour, before and after the change date", "mart_analysis_panel"),
     ("fake_years", "The same estimate, pretending each earlier year was the change", "mart_analysis_panel"),
     ("checks", "The estimate again with a year, some hours or the comparison changed", "mart_analysis_panel"),
-    ("synthetic_control", "A second method: a blend of Ontario zones and Quebec", "fct_load_hour"),
+    ("synthetic_control", "A second method: a blend of Ontario zones and Quebec", "fct_load_hour, dim_weather"),
 ]
 
 
@@ -100,7 +100,7 @@ margin:0 auto;padding:24px 16px}
 h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:19px;margin:40px 0 4px}h3{font-size:15px;margin:8px 0}
 p{margin:4px 0 12px;max-width:68ch}.soft,.key{color:var(--soft);font-size:14px}
 .label{border:1px solid var(--ink);padding:8px 12px;font-weight:600;margin:16px 0}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--soft);font-size:12px}.name{fill:var(--ink)}
 .grid{stroke:var(--grid)}.zero{stroke:var(--soft)}.ref{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:6 4}
 .line{fill:none;stroke-width:2;stroke-linejoin:round}.hit{fill:transparent}.hit:hover{fill:var(--soft);fill-opacity:.15}
@@ -133,9 +133,13 @@ def number(value):
     return f"{value:,.0f}" if abs(value) >= 100 else f"{value:g}"
 
 
-def hour_chart(series, title, unit, limit=None):
-    """Lines over 24 local hours. series: [(name, colour, 24 values)]. limit draws a grey band around zero."""
+def hour_chart(series, title, unit, limit=None, cover=()):
+    """Lines over 24 local hours. series: [(name, colour, 24 values)]. limit draws a grey band around zero.
+
+    cover: values the axis must also reach, so charts meant to be compared share one scale.
+    """
     values = [v for _, _, line in series for v in line] + ([limit, -limit] if limit is not None else [])
+    values += list(cover)
     marks = ticks(min(values), max(values))
 
     def x(hour):
@@ -168,7 +172,7 @@ def hour_chart(series, title, unit, limit=None):
 def dot_chart(rows, title):
     """One row per estimate. rows: [(name, colour, value, low, high)]; low and high may be None."""
     values = [v for _, _, *numbers in rows for v in numbers if v is not None] + [0]
-    marks, width, left, step = ticks(min(values), max(values), 7), 760, 230, 30
+    marks, width, left, step = ticks(min(values), max(values), 7), 760, 230, 24
     height = step * len(rows) + 34
 
     def x(value):
@@ -188,7 +192,7 @@ def dot_chart(rows, title):
                        'stroke-width="2"/>')
         out.append(f'<circle cx="{x(value):.1f}" cy="{y}" r="5" fill="var({colour})" stroke="var(--bg)" '
                    'stroke-width="2"/>')
-        out.append(f'<rect class="hit" x="{left}" y="{y - 14}" width="{width - left - 20}" height="28" '
+        out.append(f'<rect class="hit" x="{left}" y="{y - 12}" width="{width - left - 20}" height="24" '
                    f'data-tip="{escape(text)}"/>')
     return "".join(out) + "</svg>"
 
@@ -213,7 +217,7 @@ def page(tables, label):
     estimates += [(r.scope, "--s1", r.daily_pct, None, None) for r in headline.iloc[1:].itertuples()]
     estimates += [(f"{NAMES[r]}, 2017 paper", "--s2", v, None, None) for r, v in SHAFFER.items()]
     size = hourly["largest_fake_year_pct"].iloc[0]
-    effects = "".join(hour_chart([("Effect", "--s1", list(rows["pct"]))], NAMES[region], "%", size)
+    effects = "".join(hour_chart([("Effect", "--s1", list(rows["pct"]))], NAMES[region], "%", size, hourly["pct"])
                       for region, rows in hourly.groupby("region", sort=False))
     days = []
     for region, name in NAMES.items():
@@ -221,7 +225,7 @@ def page(tables, label):
             rows = profile[(profile["region"] == region) & (profile["years"] == years)]
             lines = [(p, c, list(rows.loc[rows["period"] == p, "load_mw"])) for p, c in
                      (("Before", "--s1"), ("After", "--s2"))]
-            days.append(hour_chart(lines, f"{name}, {years}", "MW"))
+            days.append(hour_chart(lines, f"{name}, {years.lower()}", "MW"))
     fakes = [(str(r.year), "--s1", r.daily_pct, None, None) for r in tables["fake_years"].itertuples()]
     fakes.append(("2026, the real change", "--s2", top["daily_pct"], None, None))
     data = "".join(f"<h3>{name}</h3><p class='soft'>{text}. From <code>{model}</code>.</p>"
@@ -237,10 +241,10 @@ range {top["low"]:+.2f}% to {top["high"]:+.2f}%, p = {top["p_value"]:.2f}.</p>
 <span class="swatch" style="background:var(--s2)"></span>Shaffer (2017), main model</p>
 {dot_chart(estimates, "Change in daily electricity use")}
 <h2>Effect by hour of the local day</h2>
-<p class="soft">Percent change. Inside the grey band, 2026 looks no different from the most extreme fake year.</p>
+<p class="soft">Percent change. Inside the grey band, 2026 is no more extreme than the fake years were.</p>
 <div class="row">{effects}</div>
 <h2>An average day, before and after the change date</h2>
-<p class="soft">Megawatts, 28 days each side. These are plain averages: autumn weather moves them too. Each chart has
+<p class="soft">Megawatts. These are plain averages: autumn weather moves them too. Each chart has
 its own scale, which doesn't start at zero.</p>
 <p class="key"><span class="swatch" style="background:var(--s1)"></span>Before
 <span class="swatch" style="background:var(--s2)"></span>After</p>
