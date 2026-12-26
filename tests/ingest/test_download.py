@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ingest"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ingest"))
 import download as d
 
 GOOD = b"Date,Hour,Demand\n" + b"2026-01-01,1,100\n" * 50
@@ -66,3 +66,15 @@ def test_names_are_unique():
 def test_live_mode_skips_slow_sources(web):
     d.main(live=True)
     assert results(web) == []  # the fake source is a daily one
+
+
+def test_weather_history_has_no_missing_year_at_any_station():
+    names = [s[0] for s in d.sources(datetime(2026, 12, 26), backfill=True)]
+    assert set(d.OLD_STATIONS) == set(d.STATIONS)
+    for place in d.STATIONS:
+        years = {int(n[-4:]) for n in names if n.startswith(f"eccc_{place}_")}
+        assert years == set(range(2007, 2027)), place
+
+
+def test_daily_run_skips_weather_history():
+    assert sum(s[0].startswith("eccc_") for s in d.sources(datetime(2026, 12, 26))) == len(d.STATIONS)

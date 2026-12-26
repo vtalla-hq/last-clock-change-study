@@ -35,6 +35,17 @@ STATIONS = {"bc_vancouver": "1108395", "bc_victoria": "1018621", "bc_abbotsford"
             "bc_kelowna": "1123939", "ab_calgary": "3031092", "ab_edmonton": "3012216",
             "on_toronto": "6158731", "on_ottawa": "6106001", "on_hamilton": "6153193",
             "on_london": "6144473", "qc_montreal": "7025251", "qc_quebec": "7016293"}
+# Same airports before ECCC renumbered them: old id, its last year, the current id's first year.
+# From the climate-stations collection: same TC identifier (Kelowna's was QLW), 1.2 km apart or less.
+OLD_STATIONS = {"bc_vancouver": ("1108447", 2013, 2013), "bc_victoria": ("1018620", 2013, 2013),
+                "bc_abbotsford": ("1100030", 2012, 2012), "bc_kelowna": ("1123965", 2009, 2009),
+                "ab_calgary": ("3031093", 2012, 2012), "ab_edmonton": ("3012205", 2012, 2012),
+                "on_toronto": ("6158733", 2013, 2013), "on_ottawa": ("6106000", 2011, 2011),
+                "on_hamilton": ("6153194", 2011, 2011), "on_london": ("6144475", 2012, 2012),
+                "qc_montreal": ("7025250", 2013, 2013), "qc_quebec": ("7016294", 2013, 2013)}
+WEATHER_FROM = 2007
+# History is large, so ask only for the columns we use
+ECCC_COLUMNS = "&properties=CLIMATE_IDENTIFIER,LOCAL_DATE,UTC_DATE,TEMP,TEMP_FLAG,DEW_POINT_TEMP,DEW_POINT_TEMP_FLAG"
 
 
 def fetch(url, tries=3):
@@ -84,6 +95,12 @@ def sources(today, backfill=False):
         first = month(first, 1)
     for place, cid in STATIONS.items():
         yield f"eccc_{place}", "csv", ECCC.format(cid, prev, end), 20
+        if backfill:
+            old, old_last, first_year = OLD_STATIONS[place]
+            for sid, a, b in ((old, WEATHER_FROM, old_last), (cid, first_year, today.year)):
+                for y in range(a, b + 1):
+                    url = ECCC.format(sid, datetime(y, 1, 1), datetime(y + 1, 1, 1)) + ECCC_COLUMNS
+                    yield f"eccc_{place}_{sid}_{y}", "csv", url, 24 * 30
     if backfill:
         yield "hq_history", "csv", HQ.format("historique-demande-electricite-quebec"), 20
 
