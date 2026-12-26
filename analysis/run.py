@@ -17,6 +17,7 @@ from analysis.panel import (
     PANEL,
     PRIMARY_DAYS,
     ROOT,
+    WEATHER_HOURS,
     data_version,
     load_panel,
     pre_check_window,
@@ -46,10 +47,12 @@ def past():
     blend = pd.DataFrame([{"region": r, "miss before, %": c.pre_rmse_pct, "gap after, %": c.pct,
                            "weights": weights_text(c.weights)} for r, c in controls])
     append_result("Past years only: do the checks run on real data?", "python -m analysis.run past",
-                  data_version(PANEL, LOAD_HOURS),
+                  data_version(PANEL, LOAD_HOURS, WEATHER_HOURS),
                   ["No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.", "",
                    *markdown_table(pd.DataFrame(rows)), "",
-                   "Synthetic control for 2025, when BC and Alberta both changed clocks:", "", *markdown_table(blend)])
+                   "Synthetic control for 2025, adjusted for heating degrees. Both provinces changed clocks, so the "
+                   "gap after should be near 0. Its size shows how far off this method can be:", "",
+                   *markdown_table(blend)])
 
 
 def weights_text(weights):
@@ -105,7 +108,7 @@ def final(last_day):
     tables = result_tables(panel, hours, main_effect.estimate_effect, main_effect.fake_date_test, last_day)
     primary = last_day == PRIMARY_DAYS
     label = "Primary window" if primary else f"SECONDARY window, {last_day} days: does not decide the result"
-    version = data_version(PANEL, LOAD_HOURS)
+    version = data_version(PANEL, LOAD_HOURS, WEATHER_HOURS)
     save_tables(tables, ROOT / "data" / ("results" if primary else f"results_{last_day}_days"), f"{label}; {version}")
     lines = [f"**{label}.**", ""]
     for name in ("headline", "fake_years", "checks", "synthetic_control"):

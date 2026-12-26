@@ -24,7 +24,7 @@ usual gap between BC's autumn and Ontario's. Two differences would call that usu
 **4. Why don't you control for daylight?**
 Moving sunlight against the clock is how the policy works. Holding it fixed removes the effect. The loader never reads
 the sunrise and sunset columns.
-`analysis/panel.py:17`, `tests/analysis/test_panel.py:41`
+`analysis/panel.py:18`, `tests/analysis/test_panel.py:41`
 
 ## The statistics
 
@@ -50,12 +50,14 @@ tell". The code applies the rule, so I can't choose the wording afterwards.
 **9. How do you know your code works before you see real results?**
 Made-up data with a planted effect. The tests ask for the same number back, and near zero when nothing was planted. The final
 command repeats that check and refuses to unseal if it fails.
-`analysis/synthetic.py:18`, `analysis/run.py:59`
+`analysis/synthetic.py:18`, `analysis/run.py:62`
 
 **10. What is the synthetic control, and why have it?**
 A blend of Ontario zones and Quebec that followed BC or Alberta before the change. The gap afterwards is a second estimate with
-different assumptions. Weights are zero or more and add to 1. It has no weather terms, so it is a check.
-`analysis/synthetic_control.py:39`, `analysis/synthetic_control.py:56`
+different assumptions. Weights are zero or more and add to 1. It is rough: tried on 2025, when nothing special happened, it was about 3%
+off, so it can't confirm a small effect.
+`analysis/synthetic_control.py:55`, `analysis/synthetic_control.py:72`,
+`docs/decisions/05-synthetic-control.md:17`
 
 **11. Why drop Alberta's dearest hours, and what's wrong with doing so?**
 Some industry cuts use when power is expensive. I drop the top 5% within each year, and the same hours elsewhere. The weakness: prices may
@@ -67,7 +69,7 @@ react to the clock change too, so I'm partly selecting on the outcome.
 **12. How can I trust that you didn't pick the method after seeing the answer?**
 The plan was committed first; `git log ANALYSIS_PLAN.md` shows when. The loader leaves out rows after 31 October 2026. That stops
 accidents, not cheating: I could open the file directly. A few raw rows were seen while testing downloads, and they're listed.
-`analysis/panel.py:35`, `docs/DATA_SOURCES.md:4`
+`analysis/panel.py:36`, `docs/DATA_SOURCES.md:4`
 
 **13. Did AI write this?**
 Say it plainly: AI tools wrote most of the pipeline, the checks and the tests. I wrote the main regression and the fake-date test
@@ -89,7 +91,7 @@ database's own time zone rules.
 **16. What happens when an operator corrects old data?**
 Every fetched version is kept. A new version counts only if the value changed. The model uses the latest, and each result
 records the file's checksum.
-`dbt/models/intermediate/int_load_version.sql:14`, `analysis/panel.py:86`
+`dbt/models/intermediate/int_load_version.sql:14`, `analysis/panel.py:87`
 
 ## The tools
 

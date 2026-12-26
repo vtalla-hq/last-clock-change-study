@@ -8,6 +8,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 PANEL = ROOT / "data" / "marts" / "mart_analysis_panel.parquet"
 LOAD_HOURS = ROOT / "data" / "marts" / "fct_load_hour.parquet"
+WEATHER_HOURS = ROOT / "data" / "marts" / "dim_weather.parquet"
 
 EVENT_YEAR = 2026
 LAST_OPEN_DAY = date(2026, 10, 31)

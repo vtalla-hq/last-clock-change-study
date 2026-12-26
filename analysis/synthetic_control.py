@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import nnls
 
-from analysis.panel import EVENT_YEAR, LOAD_HOURS, PRIMARY_DAYS, read_mart
+from analysis.panel import EVENT_YEAR, LOAD_HOURS, PRIMARY_DAYS, WEATHER_HOURS, read_mart
 
 DONORS = ("ON_NORTHEAST", "ON_OTTAWA", "ON_EAST", "ON_TORONTO", "ON_ESSA", "ON_BRUCE", "ON_SOUTHWEST", "ON_NIAGARA",
           "ON_WEST", "QC")  # never ON_NORTHWEST: part of it stopped changing clocks too
@@ -19,32 +19,48 @@ class SyntheticControl:
     weights: pd.Series
 
 
-def load_hours(path=LOAD_HOURS, unseal=False):
-    """Hourly load by region, with the year and days from date zero added."""
-    rows = read_mart(path, ["region", "local_date", "local_hour", "load_mw"], unseal)
+def load_hours(path=LOAD_HOURS, weather_path=WEATHER_HOURS, unseal=False):
+    """Hourly load by region, with its province's heating degrees and the days from date zero."""
+    rows = read_mart(path, ["region", "local_date", "hour_start_utc", "load_mw"], unseal)
     rows = rows[rows["region"].isin(["BC", "AB", *DONORS])]
+    weather = pd.read_parquet(weather_path, columns=["region", "hour_utc", "heating_degrees_24h"])
+    weather = weather.rename(columns={"region": "province", "hour_utc": "hour_start_utc"})
+    rows = rows.assign(province=rows["region"].str[:2]).merge(weather, how="left", on=["province", "hour_start_utc"])
     year = rows["local_date"].dt.year - (rows["local_date"].dt.month <= 6)  # January belongs to the last November
     november = pd.to_datetime(year.astype(str) + "-11-01")
     zero = november + pd.to_timedelta((6 - november.dt.day_of_week) % 7, unit="D")
     return rows.assign(year=year, days_from_change=(rows["local_date"] - zero).dt.days)
 
 
-def daily_mean_load(hours, last_day=PRIMARY_DAYS):
-    """(year, day) rows by region. Days without all 24 hours are blank."""
+def daily_means(hours, last_day=PRIMARY_DAYS):
+    """Load and heating degrees as (year, day) rows by region. Days without all 24 hours of load are blank."""
     hours = hours[hours["days_from_change"].between(-56, last_day) & hours["days_from_change"].ne(0)]
-    day = hours.groupby(["year", "days_from_change", "region"])["load_mw"].agg(["mean", "count"])
-    return day["mean"].where(day["count"] == 24).unstack("region")
+    by_day = hours.groupby(["year", "days_from_change", "region"])
+    load = by_day["load_mw"].mean().where(by_day["load_mw"].count() == 24)
+    return load.unstack("region"), by_day["heating_degrees_24h"].mean().unstack("region")
+
+
+def without_weather(logs, heating, event_year):
+    """Remove each region's usual response to cold, learned from the years before the event."""
+    def unusual(table):
+        table = table.loc[:event_year - 1]
+        table = table - table.groupby("days_from_change").transform("mean")
+        return table - table.groupby("year").transform("mean")
+
+    load, cold = unusual(logs), unusual(heating)
+    slope = ((load * cold).sum() / (cold**2).sum()).fillna(0)  # 0/0 where the weather never varies
+    return logs - heating * slope
 
 
 def synthetic_control(hours, treated, event_year=EVENT_YEAR, donors=DONORS, last_day=PRIMARY_DAYS):
-    daily = daily_mean_load(hours, last_day).loc[FIRST_YEAR:event_year]
+    daily, heating = (t.loc[FIRST_YEAR:event_year] for t in daily_means(hours, last_day))
     # A donor that is ever zero or negative over a day (Bruce could be) has no log, so it can't be used.
     donors = [d for d in donors if not (daily[d] <= 0).any()]
-    logs = np.log(daily[[treated, *donors]])
+    logs = without_weather(np.log(daily[[treated, *donors]]), heating[[treated, *donors]], event_year)
     # Same day of other years: date zero is always a Sunday, so weekdays line up and the usual autumn rise cancels.
     past = logs.loc[:event_year - 1]
-    usual = past.groupby("days_from_change").mean().where(past.groupby("days_from_change").count() == past.index
-                                                          .get_level_values("year").nunique())
+    same_day = past.groupby("days_from_change")
+    usual = same_day.mean().where(same_day.count() == past.index.get_level_values("year").nunique())
     unusual = (logs.loc[event_year] - usual).dropna()
     before = unusual.loc[:-1]
     if len(before) < 28 or unusual.loc[1:].empty:

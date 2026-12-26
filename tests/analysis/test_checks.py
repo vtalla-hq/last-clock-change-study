@@ -76,17 +76,23 @@ def test_every_check_reaches_the_owners_model_with_the_right_table(panel):
 
 # ---- Synthetic control ----
 
-def blend_hours(effect=0.0, event_year=2025, seed=1):
-    """BC is built as an exact blend of two donors, so the right weights are known."""
+def blend_hours(effect=0.0, event_year=2025, seed=1, cold_snap=0.0):
+    """BC is an exact blend of two donors, so the right weights are known. Its own weather comes on top."""
     hours = make_panel(regions=DONORS, years=range(2019, event_year + 1), noise=0.005, seed=seed, wiggle=0.01)
     wide = np.log(hours.pivot(index=["year", "days_from_change", "local_date", "local_hour"], columns="region",
                               values="load_mw"))
     # Flat within the day, so daily averages blend exactly as the hours do.
     wide = wide.groupby(["year", "days_from_change", "local_date"]).transform("mean")
-    bc = 0.7 * wide["QC"] + 0.3 * wide["ON_TORONTO"] - 1
     years, days = (wide.index.get_level_values(n) for n in ("year", "days_from_change"))
-    wide["BC"] = bc + effect * ((years == event_year) & (days > 0))
-    return np.exp(wide).stack().rename("load_mw").reset_index()
+    late = (years == event_year) & (days > 0)
+    wide["BC"] = 0.7 * wide["QC"] + 0.3 * wide["ON_TORONTO"] - 1 + effect * late
+    heating = pd.DataFrame(0.0, wide.index, wide.columns)
+    if cold_snap:
+        by_day = np.random.default_rng(seed).normal(10, 6, len(wide) // 24)
+        heating["BC"] = np.repeat(by_day, 24) + cold_snap * late
+        wide["BC"] += 0.008 * heating["BC"]
+    hours = np.exp(wide).stack().rename("load_mw").reset_index()
+    return hours.assign(heating_degrees_24h=heating.stack().to_numpy())
 
 
 @pytest.mark.parametrize("effect", [0.0, 0.04])
@@ -97,6 +103,12 @@ def test_synthetic_control_recovers_the_blend_and_the_effect(effect):
     assert result.weights.sum() == pytest.approx(1, abs=1e-3)
     assert result.pct == pytest.approx(100 * np.expm1(effect), abs=0.05)
     assert result.pre_rmse_pct < 0.05
+
+
+def test_a_cold_snap_after_the_change_is_not_called_an_effect():
+    hours = blend_hours(0.04, cold_snap=10.0)  # the cold alone adds about 8%
+    result = synthetic_control.synthetic_control(hours, "BC", event_year=2025)
+    assert result.pct == pytest.approx(100 * np.expm1(0.04), abs=0.7)
 
 
 def test_synthetic_control_reports_a_bad_fit():
@@ -124,10 +136,16 @@ def test_northwest_is_never_a_donor():
 def test_load_hours_works_out_years_and_stays_sealed(tmp_path):
     dates = pd.to_datetime(["2025-09-07", "2025-11-02", "2026-01-15", "2026-10-31", "2026-11-02"])
     path = tmp_path / "hours.parquet"
-    pd.DataFrame({"region": "BC", "local_date": dates.date, "local_hour": 0, "load_mw": 1.0}).to_parquet(path)
-    rows = synthetic_control.load_hours(path)
+    weather = tmp_path / "weather.parquet"
+    pd.DataFrame({"region": ["BC", "QC"] * 5, "local_date": dates.repeat(2).date, "hour_start_utc": dates.repeat(2),
+                  "load_mw": 1.0}).to_parquet(path)
+    pd.DataFrame({"region": ["BC", "QC"] * 5, "hour_utc": dates.repeat(2),
+                  "heating_degrees_24h": [3.0, 9.0] * 5}).to_parquet(weather)
+    rows = synthetic_control.load_hours(path, weather)
+    assert dict(zip(rows["region"], rows["heating_degrees_24h"], strict=True)) == {"BC": 3.0, "QC": 9.0}
+    rows = rows[rows["region"] == "BC"]
     require_sealed(rows)
     assert list(rows["year"]) == [2025, 2025, 2025, 2026]
     assert list(rows["days_from_change"]) == [-56, 0, 74, -1]
     with pytest.raises(SealedDataError):
-        require_sealed(synthetic_control.load_hours(path, unseal=True))
+        require_sealed(synthetic_control.load_hours(path, weather, unseal=True))
