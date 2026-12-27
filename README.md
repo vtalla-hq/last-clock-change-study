@@ -2,7 +2,9 @@
 
 Did ending clock changes alter how much electricity BC and Alberta use, and at which hours?
 
-**No answer yet, and no live site.** The pipeline, the checks and the report are built. The main regression isn't, and
+**Site:** https://last-clock-change.vercel.app, with the progress so far and a sample report made of invented numbers.
+
+**No answer yet.** The pipeline, the checks and the report are built. The main regression isn't, and
 demand after 31 October 2026 stays sealed until it is.
 
 ## What has been measured
