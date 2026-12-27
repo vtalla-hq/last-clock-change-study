@@ -8,7 +8,7 @@ Written by `analysis/run.py`. Entries are added, never edited.
 - Machine: Windows 11, AMD64, Python 3.12.10
 - Date: 2026-12-26
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491
-- Code: based on commit 93a0f3c
+- Code: based on commit cf9fa38
 
 No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.
 
@@ -31,7 +31,7 @@ Synthetic control for 2025, when BC and Alberta both changed clocks:
 - Machine: Windows 11, AMD64, Python 3.12.10
 - Date: 2026-12-26
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb
-- Code: based on commit 93a0f3c
+- Code: based on commit cf9fa38
 
 No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.
 
