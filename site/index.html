@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Did ending clock changes alter electricity use in BC and Alberta? A study in progress.">
+<title>Last Clock Change</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#191919;--soft:#5c5c5c;--line:#dcdcdc;--link:#1a5fb4}
+@media(prefers-color-scheme:dark){:root{--bg:#191919;--ink:#efefef;--soft:#a8a8a8;--line:#3a3a3a;--link:#7ab4f5}}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:32px 18px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 12px}h2{font-size:20px;margin:36px 0 8px}p{margin:0 0 14px}
+a{color:var(--link)}.status{border:1px solid var(--ink);padding:12px 14px}.soft{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Did ending clock changes alter how much electricity BC and Alberta use?</h1>
+<p>On 1 November 2026 BC and Alberta stayed on daylight time. Most of Ontario went back an hour, so it is the comparison.</p>
+<p class="status"><strong>No answer yet.</strong> The data pipeline, the checks and the report are built. The main regression
+isn't, and demand after 31 October 2026 stays sealed until it is.</p>
+
+<h2>Measured so far</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Measured so far">
+<table>
+<thead><tr><th scope="col">Question</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td>How far off is the second method in 2025, when nothing special happened?</td>
+<td>BC -3.50%, Alberta -2.76%. Earlier research suggests an effect of 1 to 2%, so this method is too rough to confirm one.</td></tr>
+<tr><td>Spark or DuckDB for 2.8 million rows on one computer?</td>
+<td>DuckDB: 2.89 s against 16.77 s, with the same output.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>How it will be answered</h2>
+<ol>
+<li>Compare demand after the date with before, 2026 with 2007 to 2025, and each province with Ontario.</li>
+<li>Pretend each earlier year was the change. If ordinary years look like 2026, there is nothing to report.</li>
+<li>Apply a rule for calling the result that was written down before any November 2026 demand was analysed.</li>
+</ol>
+
+<h2>What the report will look like</h2>
+<p><a href="sample/index.html">Open the sample report</a>. Every number in it is made up, to test the page.</p>
+
+<p class="soft">Built with Python, SQL, dbt, DuckDB, Apache Airflow, Apache Spark and pandas. Demand data comes from BC Hydro, AESO
+and IESO.</p>
+</main>
+</body>
+</html>
