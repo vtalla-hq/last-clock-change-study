@@ -80,4 +80,31 @@ above; later windows are labelled secondary. Operator revisions make new data ve
 version used is recorded with each result.
 
 ## Amendments
-None.
+
+### 2026-12-27, before unsealing: details the plan left open
+Reason: a reviewer who hadn't written the code compared it with the plan. Nothing above changes. No demand after
+31 October 2026 had been plotted, averaged or modelled when this was written.
+
+- **Daily percent:** the 24 hourly effects are weighted by the region's average load at each hour, over the "after"
+  days of every year but the event year.
+- **Holidays** share one effect across provinces. Heating, cooling and weekday effects are separate for each province.
+- **Hourly effects** are compared with the largest of the 48 hourly effects in any fake year.
+- **Alberta's dearest hours:** the top 5% is set within each year, over before and after together. Those hours
+  are dropped in every region.
+- **If "Effect found" and "No meaningful effect" both fit,** the call is "Effect found".
+- **The synthetic control** is adjusted for heating degrees. That step was added after its 2025 miss was seen
+  (`docs/decisions/05-synthetic-control.md`).
+- **A check that can't run** is reported as failed, with the reason.
+
+### 2026-12-27, before unsealing: what this design can and can't find
+Reason: the fake years don't use 2026, so the width of the range was already fixed. Better said now than after the result.
+Figures are from the third entry in `docs/RESULTS.md`.
+
+- The range will be the estimate plus or minus 2.64 points. That is wider than the -1% to +1% band, so
+  **"No meaningful effect" can't be called**, whatever 2026 shows.
+- "Effect found" needs an estimate above 2.80% in size. The 1.3% to 1.5% expected from Shaffer (2017) would
+  be called "Too early to tell".
+- In ordinary years the before-the-change check has been as large as 4.55%, and Ontario against Quebec 2.53%. A
+  similar size in 2026 is not a warning by itself.
+- The fake years aren't centred on zero throughout: earlier ones lean positive and later ones negative. A negative estimate
+  for 2026 is therefore a little easier to get by chance than the p-value says.

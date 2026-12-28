@@ -60,7 +60,7 @@ def past():
                   data_version(PANEL, LOAD_HOURS, WEATHER_HOURS),
                   ["No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.", "",
                    *markdown_table(pd.DataFrame(rows)), "",
-                   "The main model with each past year in turn as the fake event, to read the 2026 numbers against:", "",
+                   "The main model with each past year in turn as the fake event, to compare 2026 with:", "",
                    *markdown_table(pd.DataFrame(sizes)), "",
                    "Synthetic control for 2025, adjusted for heating degrees. Both provinces changed clocks, so the "
                    "gap after should be near 0. Its size shows how far off this method can be:", "",
