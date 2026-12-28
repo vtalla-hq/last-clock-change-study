@@ -108,3 +108,8 @@ Figures are from the third entry in `docs/RESULTS.md`.
   similar size in 2026 is not a warning by itself.
 - The fake years aren't centred on zero throughout: earlier ones lean positive and later ones negative. A negative estimate
   for 2026 is therefore a little easier to get by chance than the p-value says.
+
+### 2026-12-27, after unsealing: one unplanned check, no change to the result
+Reason: a reviewer saw that every fake year from 2021 to 2025 is negative, so ordinary years aren't steady over time. The
+estimate was run again with only recent years for comparison: +1.28% from 2016 on, +1.58% from 2019 on, +2.23% from 2022 on (fifth entry in
+`docs/RESULTS.md`). These were run after the answer was known, so they don't replace the planned +0.62% or its call.

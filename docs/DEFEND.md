@@ -42,7 +42,7 @@ compare 2026 with years when nothing happened.
 **7. How does the fake-date test work, and what's its weakness?**
 Each year from 2007 to 2025 takes a turn as the event, with 2026 removed. 18 of the 19 came out at least as large as 2026, so p is
 19/20 = 0.95. Two weaknesses: p can't go below 0.05, however large the effect, and ordinary years vary by up to 2.80%, so a real effect
-of 1 to 2% would probably be missed.
+of 1 to 2% would probably be missed. The fake years also drift: all five from 2021 to 2025 are negative, so p and the range are approximate.
 `analysis/main_effect.py:124`, `tests/analysis/test_main_effect.py:99`
 
 **8. When would you say there is no effect?**
@@ -71,7 +71,7 @@ react to the clock change too, so I'm partly selecting on the outcome.
 ## Honesty
 
 **12. How can I trust that you didn't pick the method after seeing the answer?**
-The plan was committed first, and `git log` shows the order: the regression, its review and the notes on what it can't find all come before the
+The plan was committed on 26 December, after the change but before the analysis. `git log` shows the order: the regression, its review and the notes on what it can't find all come before the
 result. The loader leaves out rows after 31 October 2026. That stops accidents, not cheating: anyone could open the file directly. A few raw
 rows were seen while testing downloads, and they're listed.
 `analysis/panel.py:34`, `docs/DATA_SOURCES.md:4`, `docs/decisions/04-sealed-data.md:1`
@@ -79,7 +79,7 @@ rows were seen while testing downloads, and they're listed.
 **13. Did AI write this?**
 Yes. Claude Code agents wrote most of it: the pipeline, the regression, the checks, the tests and the page. I chose the question, directed the
 work and can explain how it works and where it's weak. Say only what's true on the day you're asked.
-`README.md:69`
+`README.md:74`
 
 ## The data
 

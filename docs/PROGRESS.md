@@ -11,8 +11,8 @@ analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, a
 | A1: a new agent recomputes the estimate with its own code | Done. Largest gap 1e-11 points on made-up data and on all 19 past years. Findings 1 to 5 fixed or written into the plan before unsealing |
 | Fresh re-check of the fixes and a rehearsal of `final` | Done: safe to unseal |
 | A2: unseal once, run the plan | Done, fourth entry in `docs/RESULTS.md` |
-| A2: a new agent recomputes the result | Running (Opus, T3 task "A2 independent review of the result") |
-| Site: the real report in `site/`, made by `dashboard/build.py` | Committed locally; pushed once the A2 review is back |
+| A2: a new agent recomputes the result | Done. Every number reproduced to rounding, no hour-label error found. Its one real finding, that the fake years drift, is disclosed and logged |
+| Site: the real report in `site/`, made by `dashboard/build.py` | Published after the A2 review |
 | Walkthrough (`docs/OWNER_TASK.md`) | Done |
 | README, DEFEND | Done. A Neon agent reviewed them and the page cold; its findings are fixed |
 | P1: release check | Fresh clone of `f51cb33`: 110 passed, 41 skipped (need real files), warehouse builds, all nine planted defects caught. gitleaks: no leaks in 36 commits. No personal data; one noreply author. **Open: data terms, below** |

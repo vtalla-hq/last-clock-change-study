@@ -209,3 +209,21 @@ Synthetic control for 2025, adjusted for heating degrees. Both provinces changed
 | BC | 2.62 | 3.52 | ON_NORTHEAST 0.46, QC 0.42, ON_TORONTO 0.13 |
 | AB | 3.62 | 2.57 | QC 0.79, ON_NORTHEAST 0.21 |
 
+
+## Not planned: the estimate with only recent years for comparison
+
+- Command: `python -c "from analysis.main_effect import estimate_effect as e; from analysis.panel import *; w = study_window(load_panel(unseal=True)); print([(y, e(w[w['year'] >= y]).daily_pct) for y in (2007, 2016, 2019, 2022)])"`
+- Machine: Linux 6.18.58.1-microsoft-standard-WSL2, x86_64, Python 3.12.16
+- Date: 2026-12-27
+- Data: mart_analysis_panel.parquet sha256 15fa0cd0c943
+- Code: based on commit 0d03bb8
+
+**Run after the result was known, because a reviewer noticed that the fake years drift.** It doesn't replace the planned
+estimate. It shows how much the answer depends on which earlier years count as normal.
+
+| earlier years used | daily_pct |
+| --- | --- |
+| 2007 to 2025 | 0.62 |
+| 2016 to 2025 | 1.28 |
+| 2019 to 2025 | 1.58 |
+| 2022 to 2025 | 2.23 |

@@ -37,6 +37,8 @@ SOURCES = [
 ]
 # Third entry in docs/RESULTS.md, from `python -m analysis.run past`: how large these get when nothing happened.
 ORDINARY = {"before": 4.55, "quebec": 2.53, "blend_bc": -3.50, "blend_ab": -2.76, "found": 2.80}
+# Fifth entry: the unplanned check with fewer earlier years, {first year used: estimate}.
+RECENT = {2016: 1.28, 2022: 2.23}
 LEAVE_ONE_OUT = re.compile(r"^Without (\d{4})$")
 
 
@@ -710,13 +712,16 @@ years the first check has been as large as {ORDINARY["before"]:.2f}% and Ontario
 before, compares 2026 against 2007 to 2025, and compares BC and Alberta against Ontario without its Northwest zone.
 The regression adjusts for heating and cooling temperatures, day of week, and statutory holidays. Uncertainty comes
 from running the same model on each of the 19 earlier years as a fake change date. The analysis plan and decision rule
-were committed before November 2026 demand was unsealed.</p>
+were committed on 26 December 2026, after the change itself but before any of that November's demand was analysed.</p>
 <h3>Limits</h3>
 <ul class="limits">
   <li>This is one event in two provinces, so ordinary regression standard errors would understate uncertainty.</li>
   <li>It can only find large effects. "Effect found" needed more than {ORDINARY["found"]:.2f}% in size, and earlier
   research expected 1 to 2%. The range is too wide for "No meaningful effect" to be called either. Both were written
   down before the data was opened.</li>
+  <li>The answer depends on which earlier years count as normal. Every one from 2021 to 2025 came out negative. A check
+  added after the result, with only recent years, gives {signed_pct(RECENT[2016])} (from 2016) to
+  {signed_pct(RECENT[2022])} (from 2022). So the range is approximate.</li>
   <li>With 19 earlier years, the p value cannot go below 0.05.</li>
   <li>Ontario is not untouched: its own electricity demand reacts to its fall clock change.</li>
   <li>Only the first 28 days decide the verdict; winter weather and later months can differ.</li>

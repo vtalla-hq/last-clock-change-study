@@ -32,9 +32,10 @@ grid operators, weather --> download --> parse --> dbt + DuckDB --> regression, 
    temperature, weekday and holidays.
 3. Each earlier year then takes a turn as a pretend change. That shows how far ordinary years move.
 
-The [plan](ANALYSIS_PLAN.md) and the rule for calling a result were committed first. The code was written and reviewed on
-made-up data and earlier years, then November 2026 was opened once, from commit `993efc3`. A separate agent's own version
-of the regression gave the same estimates for all 19 earlier years before that.
+The [plan](ANALYSIS_PLAN.md) and the rule for calling a result were committed on 26 December 2026: after the change itself, but
+before any of that November's demand was analysed. The code was written and reviewed on
+made-up data and earlier years, then November 2026 was opened once, from commit `993efc3`. Separate agents
+wrote their own versions of the regression, and got the same numbers for the 19 earlier years and then for 2026.
 
 ## Run it
 
@@ -61,6 +62,9 @@ Operators revise old numbers, so a later download can give a slightly different 
 - **It can only find large effects.** "Effect found" needed more than 2.80% in size. Earlier research expected 1 to 2%. The
   range is also too wide to ever call "no meaningful effect". Both were written down before the data was opened.
 - One event, and two provinces that can be studied. With 19 earlier years, the p-value can't go below 0.05 however large the effect.
+- **It depends on which earlier years count as normal.** Every pretend change from 2021 to 2025 came out negative. An unplanned
+  check with only recent years gives +1.28% (from 2016) to +2.23% (from 2022). So p = 0.95 and the range are approximate.
+- p = 0.95 means 2026 looks like an ordinary year. It isn't evidence that nothing changed.
 - Ontario's own demand reacts to its clock change. Earlier years are there to cancel that, and may not do so fully.
 - Only the first 28 days are used. The plan's later windows, to January and to March, haven't been run.
 - Reuse terms differ by source, and two are unconfirmed: [sources](docs/DATA_SOURCES.md#whose-data-and-on-what-terms).
