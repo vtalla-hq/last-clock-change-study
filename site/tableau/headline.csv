@@ -1,0 +1,4 @@
+scope,daily_pct,low,high,p_value,verdict,data_label
+Average of BC and Alberta,0.6198493474008502,-2.0208003119817484,3.2604990067834487,0.95,Too early to tell,"Primary window; mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb"
+BC,1.36480080595893,,,,,"Primary window; mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb"
+Alberta,-0.1251021111572298,,,,,"Primary window; mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb"

@@ -1,0 +1,3 @@
+region,pct,pre_rmse_pct,weights,data_label
+BC,2.6169131735100977,3.5171760509239527,"ON_NORTHEAST 0.46, QC 0.42, ON_TORONTO 0.13","Primary window; mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb"
+AB,3.6162811338922096,2.5736772388253546,"QC 0.79, ON_NORTHEAST 0.21","Primary window; mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb"

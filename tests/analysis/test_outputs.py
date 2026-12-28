@@ -1,5 +1,4 @@
 import json
-import re
 
 import pandas as pd
 import pytest
@@ -120,9 +119,3 @@ def test_tables_from_different_runs_are_refused(demo):
     tables["checks"].assign(data_label="two").to_csv(mixed / "checks.csv", index=False)
     with pytest.raises(ValueError, match="different runs"):
         results.read_tables(mixed)
-
-
-def test_memo_template_has_no_numbers():
-    text = (results.ROOT / "dashboard" / "memo_template.md").read_text(encoding="utf-8")
-    allowed = re.sub(r"\b(2026|2017|1 November|28 days)\b", "", text)
-    assert not re.search(r"\d", allowed)

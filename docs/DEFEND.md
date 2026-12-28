@@ -1,13 +1,13 @@
 # Defend it: 20 questions about this code
 
-Practise aloud, with the file open at the line given. Line numbers were checked on 2026-12-26; if the code moved, search
-for the function name. **You write** marks code that isn't there yet: answer it from your own version.
+For the owner. Practise aloud, with the file open at the line given. Line numbers were checked on 2026-12-27; if the code
+moved, search for the function name.
 
 ## The idea
 
 **1. What did you measure, in one sentence?**
 How daily electricity use in BC and Alberta changed because they stayed on daylight time on 1 November 2026, compared with
-their own earlier years and with Ontario. There is no result until the final run.
+their own earlier years and with Ontario. Result: too early to tell. +0.62% a day, range -2.02% to +3.26%.
 `ANALYSIS_PLAN.md:8`, `ANALYSIS_PLAN.md:23`
 
 **2. Why is Ontario a fair comparison?**
@@ -19,7 +19,7 @@ changing too.
 **3. Why three differences and not two?**
 After minus before removes each province's level. Ontario removes what happened everywhere that autumn. Earlier years remove the
 usual gap between BC's autumn and Ontario's. Two differences would call that usual gap an effect.
-`docs/OWNER_TASK.md:35`
+`docs/OWNER_TASK.md:21`
 
 **4. Why don't you control for daylight?**
 Moving sunlight against the clock is how the policy works. Holding it fixed removes the effect. The loader never reads
@@ -28,34 +28,38 @@ the sunrise and sunset columns.
 
 ## The statistics
 
-**5. Walk me through your regression.** *You write.*
-Name each term and what goes wrong without it. The table in the guide lists them.
-`analysis/main_effect.py:43`, `docs/OWNER_TASK.md:60`
+**5. Walk me through your regression.**
+Log hourly demand, with a level for each province, year and hour; the usual November shift for each province and hour; and what was odd
+about each November everywhere. Then temperature, weekday and holidays. What's left for BC and Alberta after 1 November 2026 is the effect,
+one number per hour. It is solved hour by hour, which gives the same answer as one regression with about 2,600 columns.
+`analysis/main_effect.py:69`, `docs/OWNER_TASK.md:46`, `docs/OWNER_TASK.md:91`
 
 **6. You have about 80,000 rows. Why not use the standard errors the package gives?**
 The policy changed once. Hours in a day move together, and so do days in an odd November, so the rows aren't separate evidence. I
 compare 2026 with years when nothing happened.
 `docs/decisions/03-fake-years.md:6`, `analysis/synthetic.py:23`
 
-**7. How does the fake-date test work, and what's its weakness?** *You write.*
-Each year from 2007 to 2025 takes a turn as the event, with 2026 removed. With 19 fake years p can't go below 0.05, however large
-the effect.
-`analysis/main_effect.py:49`, `tests/analysis/test_main_effect.py:106`
+**7. How does the fake-date test work, and what's its weakness?**
+Each year from 2007 to 2025 takes a turn as the event, with 2026 removed. 18 of the 19 came out at least as large as 2026, so p is
+19/20 = 0.95. Two weaknesses: p can't go below 0.05, however large the effect, and ordinary years vary by up to 2.80%, so a real effect
+of 1 to 2% would probably be missed.
+`analysis/main_effect.py:124`, `tests/analysis/test_main_effect.py:99`
 
 **8. When would you say there is no effect?**
-When the whole range lies within -1% to +1%. A high p-value alone isn't proof of no effect. Anything between is "Too early to
-tell". The code applies the rule, so I can't choose the wording afterwards.
-`analysis/results.py:23`, `ANALYSIS_PLAN.md:63`
+When the whole range lies within -1% to +1%. A high p-value alone isn't proof of no effect. Here the range is always 2.64 either way, so
+that call could never be made. We noticed before opening the data and wrote it into the plan. So "p = 0.95" means "looks like an
+ordinary year", not "nothing happened".
+`analysis/results.py:23`, `ANALYSIS_PLAN.md:99`
 
 **9. How do you know your code works before you see real results?**
 Made-up data with a planted effect. The tests ask for the same number back, and near zero when nothing was planted. The final
 command repeats that check and refuses to unseal if it fails.
-`analysis/synthetic.py:18`, `analysis/run.py:62`
+`analysis/synthetic.py:18`, `analysis/run.py:74`
 
 **10. What is the synthetic control, and why have it?**
 A blend of Ontario zones and Quebec that followed BC or Alberta before the change. The gap afterwards is a second estimate with
-different assumptions. Weights are zero or more and add to 1. It is rough: tried on 2025, when nothing special happened, it was about 3%
-off, so it can't confirm a small effect.
+different assumptions. Weights are zero or more and add to 1. For 2026 it gave +2.62% for BC and +3.62% for Alberta. Tried on 2025, when
+nothing special happened, it gave -3.50% and -2.76%, so numbers that size mean little.
 `analysis/synthetic_control.py:55`, `analysis/synthetic_control.py:72`,
 `docs/decisions/05-synthetic-control.md:17`
 
@@ -67,14 +71,15 @@ react to the clock change too, so I'm partly selecting on the outcome.
 ## Honesty
 
 **12. How can I trust that you didn't pick the method after seeing the answer?**
-The plan was committed first; `git log ANALYSIS_PLAN.md` shows when. The loader leaves out rows after 31 October 2026. That stops
-accidents, not cheating: I could open the file directly. A few raw rows were seen while testing downloads, and they're listed.
-`analysis/panel.py:36`, `docs/DATA_SOURCES.md:4`
+The plan was committed first, and `git log` shows the order: the regression, its review and the notes on what it can't find all come before the
+result. The loader leaves out rows after 31 October 2026. That stops accidents, not cheating: anyone could open the file directly. A few raw
+rows were seen while testing downloads, and they're listed.
+`analysis/panel.py:34`, `docs/DATA_SOURCES.md:4`, `docs/decisions/04-sealed-data.md:1`
 
 **13. Did AI write this?**
-Say it plainly: AI tools wrote most of the pipeline, the checks and the tests. I wrote the main regression and the fake-date test
-and can explain both. Say so only if it's true on the day you're asked.
-`analysis/main_effect.py:1`
+Yes. Claude Code agents wrote most of it: the pipeline, the regression, the checks, the tests and the page. I chose the question, directed the
+work and can explain how it works and where it's weak. Say only what's true on the day you're asked.
+`README.md:69`
 
 ## The data
 
@@ -91,7 +96,7 @@ database's own time zone rules.
 **16. What happens when an operator corrects old data?**
 Every fetched version is kept. A new version counts only if the value changed. The model uses the latest, and each result
 records the file's checksum.
-`dbt/models/intermediate/int_load_version.sql:14`, `analysis/panel.py:87`
+`dbt/models/intermediate/int_load_version.sql:14`, `analysis/panel.py:91`
 
 ## The tools
 

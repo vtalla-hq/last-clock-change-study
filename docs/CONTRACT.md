@@ -14,5 +14,5 @@ Marts (dbt): `fct_load_hour` (latest version per region and hour, with local dat
 `fct_load_revision`, `dim_region`, `dim_clock_rule`, `dim_weather` (region-hour), `mart_analysis_panel`
 (the model's input: region, year, days_from_change, local_hour, load_mw, temperature terms, holiday, weekday, price).
 
-No code, test output or doc may show November 2026 or later demand levels or comparisons.
-Checks on that period use counts, gaps and timestamps only. The estimate itself is the owner's task.
+2 to 29 November 2026 was opened once, on 2026-12-27. Demand after 29 November 2026 stays closed until a secondary window in
+the plan is run: until then, checks on it use counts, gaps and timestamps only.

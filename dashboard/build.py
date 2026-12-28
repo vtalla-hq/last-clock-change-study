@@ -35,6 +35,8 @@ SOURCES = [
     ("checks", "The estimate again with a year, some hours or the comparison changed", "mart_analysis_panel"),
     ("synthetic_control", "A second method: a blend of Ontario zones and Quebec", "fct_load_hour, dim_weather"),
 ]
+# Third entry in docs/RESULTS.md, from `python -m analysis.run past`: how large these get when nothing happened.
+ORDINARY = {"before": 4.55, "quebec": 2.53, "blend_bc": -3.50, "blend_ab": -2.76, "found": 2.80}
 LEAVE_ONE_OUT = re.compile(r"^Without (\d{4})$")
 
 
@@ -97,10 +99,10 @@ def _hourly_chart(sheet, hourly):
 
 CSS = """
 :root{color-scheme:light dark;--bg:#f6f8fa;--surface:#ffffff;--ink:#111b27;--muted:#475666;--rule:#d4dde6;
---band:#e5edf5;--dusk:#c45f08;--dusk-ink:#9a4800;--blue:#195591;--teal:#0c6363;--notice-bg:#fff3d1;
+--band:#e5edf5;--dusk:#c45f08;--dusk-ink:#9a4800;--blue:#195591;--notice-bg:#fff3d1;
 --notice-border:#b35900;--notice-ink:#5c2d00;--ease-out:cubic-bezier(0.23,1,0.32,1)}
 @media(prefers-color-scheme:dark){:root{--bg:#101720;--surface:#16202c;--ink:#e9eff5;--muted:#9cb0c4;
---rule:#283748;--band:#1f2f41;--dusk:#f0a13a;--dusk-ink:#f5b556;--blue:#72b2f2;--teal:#53c9be;
+--rule:#283748;--band:#1f2f41;--dusk:#f0a13a;--dusk-ink:#f5b556;--blue:#72b2f2;
 --notice-bg:#2e2009;--notice-border:#e59b32;--notice-ink:#fde6b8}}
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
@@ -135,8 +137,6 @@ p{margin:0 0 12px;max-width:66ch}
 .swatch-line{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
 .swatch-band{display:inline-block;width:16px;height:10px;border-radius:2px;background:var(--band);
 border:1px solid var(--rule);flex:none}
-.swatch-dusk{display:inline-block;width:16px;height:6px;border-radius:2px;background:var(--dusk);
-opacity:0.6;flex:none}
 .swatch-diamond{display:inline-block;width:10px;height:10px;transform:rotate(45deg);flex:none}
 figure{margin:0}
 .chart-box{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 12px 10px}
@@ -177,6 +177,7 @@ summary:hover{color:var(--ink)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.9em}
 #tip{position:fixed;display:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:13px;
 pointer-events:none;white-space:pre;border-radius:4px;z-index:30;font-variant-numeric:tabular-nums}
+@media(max-width:560px){svg text{font-size:16px}.svg-dusk{font-size:18px}}
 @media(max-width:440px){.wrap{padding:20px 14px 48px}.chart-box{padding:10px 8px 8px}}
 """
 
@@ -257,10 +258,11 @@ def answer_block(headline, fake_years):
     elif call == "Too early to tell":
         cls = "is-unclear"
         body = (
-            f"<strong>Too early to tell.</strong> Daily electricity use changed by {signed_pct(pct)} across BC and "
-            f"Alberta (range {signed_pct(low)} to {signed_pct(high)}, p = {p:.2f}). "
-            f"Ordinary years move about this much on their own, with {as_large} of {n_fake} earlier years shifting "
-            f"at least as much."
+            f"<strong>Too early to tell.</strong> The best estimate for BC and Alberta is a change of "
+            f"{signed_pct(pct)} in daily use, but the range runs from {signed_pct(low)} to {signed_pct(high)} "
+            f"(p = {p:.2f}). "
+            f"Ordinary years move about this much on their own: {as_large} of {n_fake} earlier years shifted at least "
+            f"as far."
         )
     else:
         cls = "is-unclear"
@@ -406,9 +408,9 @@ def placebo_chart(fake_years, top):
     return f'<figure><div class="chart-box">{"".join(out)}</div><figcaption>{escape(caption)}</figcaption></figure>'
 
 
-def hour_chart(values, title, colour, limit, cover):
-    """24-hour effect curve for one province with the fake-year band and evening-light marker."""
-    w, h, left, right, top_m, bottom = 460, 248, 48, 16, 16, 44
+def hour_chart(values, title, limit, cover):
+    """24-hour effect curve for one province with the fake-year band."""
+    w, h, left, right, top_m, bottom = 460, 234, 52, 24, 16, 30
     all_vals = list(values) + [limit, -limit] + list(cover)
     marks = ticks(min(all_vals), max(all_vals), count=5)
 
@@ -443,26 +445,17 @@ def hour_chart(values, title, colour, limit, cover):
             f'<text x="{left - 7}" y="{y(mark) + 4:.1f}" text-anchor="end">{lbl}%</text>'
         )
 
-    # Subtle evening-light bar along the x-axis (16:00 to 21:00).
     axis_y = h - bottom
-    ev_x1, ev_x2 = x(16), x(21)
-    out.append(
-        f'<rect x="{ev_x1:.1f}" y="{axis_y + 2}" width="{ev_x2 - ev_x1:.1f}" height="5" '
-        f'rx="2" fill="var(--dusk)" fill-opacity="0.5"/>'
-    )
-    out.append(
-        f'<text x="{(ev_x1 + ev_x2) / 2:.1f}" y="{h - 4}" text-anchor="middle">Evening</text>'
-    )
     for hour in (0, 6, 12, 18, 23):
         out.append(f'<text x="{x(hour):.1f}" y="{axis_y + 21}" text-anchor="middle">{hour}:00</text>')
 
     points = " ".join(f"{x(hr):.1f},{y(val):.1f}" for hr, val in enumerate(values))
-    out.append(f'<polyline class="line" stroke="var({colour})" points="{points}"/>')
+    out.append(f'<polyline class="line" stroke="var(--dusk)" points="{points}"/>')
 
     # Direct dots on trough and peak hours.
     for hr in (min_h, max_h):
         out.append(
-            f'<circle cx="{x(hr):.1f}" cy="{y(values[hr]):.1f}" r="4" fill="var({colour})" '
+            f'<circle cx="{x(hr):.1f}" cy="{y(values[hr]):.1f}" r="4" fill="var(--dusk)" '
             f'stroke="var(--surface)" stroke-width="1.5"/>'
         )
 
@@ -490,7 +483,7 @@ def shaffer_chart(headline):
     top = headline.iloc[0]
     by_scope = {str(r.scope): float(r.daily_pct) for r in headline.iloc[1:].itertuples()}
     rows = [
-        (str(top["scope"]), "study", float(top["daily_pct"]), float(top["low"]), float(top["high"])),
+        ("Average, this study", "study", float(top["daily_pct"]), float(top["low"]), float(top["high"])),
     ]
     for code, name in (("BC", NAMES["BC"]), ("AB", NAMES["AB"])):
         if name in by_scope:
@@ -499,7 +492,7 @@ def shaffer_chart(headline):
 
     vals = [v for _, _, *nums in rows for v in nums if v is not None] + [0.0]
     marks = ticks(min(vals), max(vals), count=6)
-    w, left, right_col, step = 520, 174, 68, 34
+    w, left, right_col, step = 520, 188, 74, 34
     plot_right = w - right_col
     h = step * len(rows) + 46
 
@@ -531,22 +524,22 @@ def shaffer_chart(headline):
             tip += f"\nRange {signed_pct(lo)} to {signed_pct(hi)}"
             out.append(
                 f'<line x1="{x(lo):.1f}" x2="{x(hi):.1f}" y1="{y}" y2="{y}" '
-                f'stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>'
+                f'stroke="var(--dusk)" stroke-width="3" stroke-linecap="round"/>'
             )
             for b in (lo, hi):
                 out.append(
                     f'<line x1="{x(b):.1f}" x2="{x(b):.1f}" y1="{y - 5}" y2="{y + 5}" '
-                    f'stroke="var(--blue)" stroke-width="2"/>'
+                    f'stroke="var(--dusk)" stroke-width="2"/>'
                 )
         cx = x(val)
         if kind == "study":
             out.append(
-                f'<circle cx="{cx:.1f}" cy="{y}" r="5.5" fill="var(--blue)" stroke="var(--surface)" stroke-width="2"/>'
+                f'<circle cx="{cx:.1f}" cy="{y}" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/>'
             )
         else:
             out.append(
                 f'<polygon points="{cx:.1f},{y - 6} {cx + 6:.1f},{y} {cx:.1f},{y + 6} {cx - 6:.1f},{y}" '
-                f'fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/>'
+                f'fill="var(--blue)" stroke="var(--surface)" stroke-width="1.5"/>'
             )
         out.append(f'<text class="{txt_cls}" x="{w - 2}" y="{y + 4}" text-anchor="end">{signed_pct(val)}</text>')
         out.append(
@@ -598,7 +591,9 @@ def checks_section(checks, synth):
     sc_html = (
         '<h3>Second method: synthetic control</h3>'
         '<p class="muted">A weighted blend of Ontario zones and Quebec matched to each province before the change. '
-        'Fit before is the root mean squared error in percent before the change date.</p>'
+        'Fit before is the typical daily miss before the change date. This method is rough: in 2025, when nothing '
+        f'special happened, it gave {signed_pct(ORDINARY["blend_bc"])} for BC and {signed_pct(ORDINARY["blend_ab"])} '
+        'for Alberta, so it can\'t confirm or rule out a small effect.</p>'
         '<div class="scroll" tabindex="0" role="region" aria-label="Synthetic control estimates">'
         '<table><thead><tr><th scope="col">Province</th><th scope="col" class="num">Estimate</th>'
         '<th scope="col" class="num">Fit before</th><th scope="col">Donor blend</th></tr></thead>'
@@ -637,10 +632,9 @@ def page(tables, label):
     quiet_label = "" if is_synthetic else f'<p class="data-line">Data: {escape(label)}</p>'
 
     size = float(hourly["largest_fake_year_pct"].iloc[0])
-    colours = {"BC": "--blue", "AB": "--teal"}
     hourly_cards = "".join(
-        hour_chart(list(rows["pct"]), NAMES.get(region, region), colours.get(region, "--blue"), size, hourly["pct"])
-        for region, rows in hourly.groupby("region", sort=False)
+        hour_chart(list(hourly.loc[hourly["region"].eq(region), "pct"]), NAMES[region], size, hourly["pct"])
+        for region in SHAFFER
     )
 
     csv_links = " ".join(f'<a href="tableau/{name}.csv">{name}.csv</a>' for name, _, _ in SOURCES)
@@ -669,8 +663,9 @@ def page(tables, label):
 <main id="main">
 {banner}
 <h1>Did staying on daylight time change electricity use in BC and Alberta?</h1>
+<p>On 1 November 2026 most of BC and Alberta stayed on daylight time. Most of Ontario went back an hour, so it is the
+comparison.</p>
 {answer_block(headline, tables["fake_years"])}
-{quiet_label}
 
 <section aria-labelledby="sec-crowd">
 <h2 id="sec-crowd">2026 among the 19 ordinary years</h2>
@@ -685,7 +680,6 @@ that crowd, ordinary years move just as much; if it sits outside, there is a shi
 more extreme than the largest hourly shift seen in any fake year.</p>
 <div class="key">
   <span class="key-item"><span class="swatch-band"></span>Fake-year band (&plusmn;{size:.2f}%)</span>
-  <span class="key-item"><span class="swatch-dusk"></span>Evening hours (16:00 to 21:00)</span>
 </div>
 <div class="hour-grid">{hourly_cards}</div>
 </section>
@@ -695,8 +689,8 @@ more extreme than the largest hourly shift seen in any fake year.</p>
 <p class="muted">Shaffer (2017) is an earlier estimate of the effect of staying on daylight time. Only the average of BC
 and Alberta has a range in this chart; the province estimates and the 2017 numbers are single points.</p>
 <div class="key">
-  <span class="key-item"><span class="swatch" style="background:var(--blue)"></span>This study</span>
-  <span class="key-item"><span class="swatch-diamond" style="background:var(--dusk)"></span>
+  <span class="key-item"><span class="swatch" style="background:var(--dusk)"></span>This study</span>
+  <span class="key-item"><span class="swatch-diamond" style="background:var(--blue)"></span>
   Shaffer (2017), earlier estimate</span>
 </div>
 {shaffer_chart(headline)}
@@ -704,8 +698,9 @@ and Alberta has a range in this chart; the province estimates and the 2017 numbe
 
 <section aria-labelledby="sec-checks">
 <h2 id="sec-checks">Other checks and the second method</h2>
-<p class="muted">Every check from the analysis plan is shown below, including any that point in a different
-direction.</p>
+<p class="muted">Every estimate from the analysis plan is shown, including those that point another way. In ordinary
+years the first check has been as large as {ORDINARY["before"]:.2f}% and Ontario against Quebec
+{ORDINARY["quebec"]:.2f}%, so sizes below that are no warning by themselves.</p>
 {checks_section(tables["checks"], tables["synthetic_control"])}
 </section>
 
@@ -719,6 +714,9 @@ were committed before November 2026 demand was unsealed.</p>
 <h3>Limits</h3>
 <ul class="limits">
   <li>This is one event in two provinces, so ordinary regression standard errors would understate uncertainty.</li>
+  <li>It can only find large effects. "Effect found" needed more than {ORDINARY["found"]:.2f}% in size, and earlier
+  research expected 1 to 2%. The range is too wide for "No meaningful effect" to be called either. Both were written
+  down before the data was opened.</li>
   <li>With 19 earlier years, the p value cannot go below 0.05.</li>
   <li>Ontario is not untouched: its own electricity demand reacts to its fall clock change.</li>
   <li>Only the first 28 days decide the verdict; winter weather and later months can differ.</li>
@@ -729,6 +727,7 @@ were committed before November 2026 demand was unsealed.</p>
   <li><a href="{PLAN_URL}">Analysis plan (ANALYSIS_PLAN.md)</a></li>
   <li><a href="last_clock_change.xlsx">Excel workbook (last_clock_change.xlsx)</a></li>
 </ul>
+{quiet_label}
 <div class="csv-list"><span>CSV tables in <code>tableau/</code>:</span> {csv_links}</div>
 <p class="credits">Built by Claude Code agents, directed by the owner. Data credits: BC Hydro, AESO, IESO,
 Hydro-Quebec, Statistics Canada, Environment and Climate Change Canada.</p>

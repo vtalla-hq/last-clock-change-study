@@ -1,70 +1,79 @@
 # Last Clock Change
 
-Did ending clock changes alter how much electricity BC and Alberta use, and at which hours?
+Did staying on daylight time in November 2026 change how much electricity BC and Alberta use?
 
-**Site:** https://last-clock-change.vercel.app, with the progress so far and a sample report made of invented numbers.
+**Too early to tell.** The best estimate is +0.62% a day, but the range runs from -2.02% to +3.26%, and 18 of the 19
+earlier years moved at least that far with no policy at all.
 
-**No answer yet.** The pipeline, the checks and the report are built. The main regression isn't, and
-demand after 31 October 2026 stays sealed until it is.
+**See it:** https://last-clock-change.vercel.app
 
-## What has been measured
+## Results
 
 | Question | Result |
 |---|---|
-| How far off is the second method in 2025, when nothing special happened? | BC -3.50%, Alberta -2.76%. The effect expected from earlier research is 1 to 2%, so it's too rough to confirm one |
+| Change in daily use, average of BC and Alberta, 2 to 29 November 2026 | +0.62%, range -2.02% to +3.26%, p = 0.95 |
+| Each province alone (no range of its own) | BC +1.36%, Alberta -0.13% |
+| Does any hour of the day stand out? | No. The largest is BC at 18:00, +3.37%. Ordinary years reach 5.83% |
+| Does a second method agree? | It gives BC +2.62%, Alberta +3.62%. In 2025, with nothing to find, it was off by -3.50% and -2.76%, so it settles nothing |
 | Spark or DuckDB for 2.8 million rows on one computer? | DuckDB: 2.89 s against 16.77 s, same output |
 
-Commands, machine and dates: [docs/RESULTS.md](docs/RESULTS.md) and [spark/TIMING.md](spark/TIMING.md).
+Every number, with its command, machine and date: [docs/RESULTS.md](docs/RESULTS.md) and [spark/TIMING.md](spark/TIMING.md).
 
 ## How it works
 
 ```
-grid operators, weather --> download --> parse --> dbt + DuckDB --> regression, checks --> web page, Excel, Tableau files
-                            every version  UTC      tested tables    (regression not
-                            is kept                                   written yet)
+grid operators, weather --> download --> parse --> dbt + DuckDB --> regression, checks --> web page, Excel, CSV files
+                            every version  UTC      tested tables
+                            is kept
 ```
 
 1. BC and Alberta stayed on daylight time on 1 November 2026. Most of Ontario went back an hour, so it is the comparison.
-2. The regression will compare after with before, 2026 with 2007 to 2025, and each province with Ontario.
-3. Each earlier year then takes a turn as a pretend change. If ordinary years look like 2026, there is nothing to report.
+2. The regression compares after with before, 2026 with 2007 to 2025, and each province with Ontario. It adjusts for
+   temperature, weekday and holidays.
+3. Each earlier year then takes a turn as a pretend change. That shows how far ordinary years move.
 
-The [plan](ANALYSIS_PLAN.md), with the rule for calling a result, was committed before any November 2026 demand was analysed.
+The [plan](ANALYSIS_PLAN.md) and the rule for calling a result were committed first. The code was written and reviewed on
+made-up data and earlier years, then November 2026 was opened once, from commit `993efc3`. A separate agent's own version
+of the regression gave the same estimates for all 19 earlier years before that.
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/). This builds and tests every table on synthetic data:
+Needs [uv](https://docs.astral.sh/uv/). This runs the tests on made-up data, including one that plants an effect and gets it back:
 
 ```
-uv run --project dbt python dbt/run.py --only fixtures
+uv run --group analysis pytest
 ```
 
-With real data:
+With real data (about 300 MB of downloads):
 
 ```
 python ingest/download.py --backfill
 uv run python ingest/parse.py
 uv run --project dbt python dbt/run.py
-uv run --group analysis python -m analysis.run past
+uv run --group analysis python -m analysis.run final --unseal
+uv run --group analysis python -m dashboard.build --results data/results --out site
 ```
 
-To see the report filled with made-up numbers, run `uv run --group analysis python -m analysis.run demo`, then
-`uv run --group analysis python -m dashboard.build --results data/results_synthetic --out data/dashboard_synthetic`.
+Operators revise old numbers, so a later download can give a slightly different answer.
 
-## Limits and what's not done
+## Limits
 
-- The main regression and its fake-date test: [docs/OWNER_TASK.md](docs/OWNER_TASK.md).
-- The law changed once. With 19 comparison years, the p-value can't go below 0.05 however large the effect.
-- Ontario's own demand reacts to its clock change. Past years are there to cancel that, and may not do so fully.
+- **It can only find large effects.** "Effect found" needed more than 2.80% in size. Earlier research expected 1 to 2%. The
+  range is also too wide to ever call "no meaningful effect". Both were written down before the data was opened.
+- The law changed once, in two provinces. With 19 earlier years, the p-value can't go below 0.05 however large the effect.
+- Ontario's own demand reacts to its clock change. Earlier years are there to cancel that, and may not do so fully.
+- Only the first 28 days are used. The plan's later windows, to January and to March, haven't been run.
+- Manitoba also stopped changing its clocks and isn't included.
 - The Snowflake target and the [AWS files](infra/README.md) are written and have never been used on a real account.
 
-## Tests
+## How this was made
 
-`uv run --group analysis pytest`. The owner's nine tests are skipped until the regression exists, and tests that need real
-files are skipped without them. CI also damages the synthetic data on purpose and checks that the right test fails.
+Claude Code agents did most of the work: the pipeline, the regression, the checks, the page and these documents. The owner
+chose the question and directed them. Agents that hadn't written the code recomputed the results and reviewed it.
 
 ## More
 
-[20 questions about the code](docs/DEFEND.md) · [decisions](docs/decisions/) · [sources and traps](docs/DATA_SOURCES.md) ·
-[prior art](docs/PRIOR_ART.md)
+[How the regression works](docs/OWNER_TASK.md) · [20 questions about the code](docs/DEFEND.md) · [decisions](docs/decisions/) ·
+[sources and traps](docs/DATA_SOURCES.md) · [prior art](docs/PRIOR_ART.md)
 
 Built with Python, SQL, dbt, DuckDB, Apache Airflow, Apache Spark, pandas and Terraform.
