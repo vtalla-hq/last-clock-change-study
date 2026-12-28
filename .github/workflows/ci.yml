@@ -1,5 +1,5 @@
 name: ci
-# Everything here runs on made-up data; data/ is never in git.
+# Runs on made-up data and the short real excerpts in tests/ingest/fixtures; data/ is never in git.
 on:
   push: {branches: [main]}
   pull_request:

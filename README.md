@@ -38,7 +38,7 @@ of the regression gave the same estimates for all 19 earlier years before that.
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/). This runs the tests on made-up data, including one that plants an effect and gets it back:
+Needs [uv](https://docs.astral.sh/uv/). This runs the tests on made-up data and short excerpts of real files. One test plants an effect and gets it back:
 
 ```
 uv run --group analysis pytest
@@ -63,6 +63,7 @@ Operators revise old numbers, so a later download can give a slightly different 
 - The law changed once, in two provinces. With 19 earlier years, the p-value can't go below 0.05 however large the effect.
 - Ontario's own demand reacts to its clock change. Earlier years are there to cancel that, and may not do so fully.
 - Only the first 28 days are used. The plan's later windows, to January and to March, haven't been run.
+- Reuse terms differ by source, and two are unconfirmed: [sources](docs/DATA_SOURCES.md#whose-data-and-on-what-terms).
 - Manitoba also stopped changing its clocks and isn't included.
 - The Snowflake target and the [AWS files](infra/README.md) are written and have never been used on a real account.
 

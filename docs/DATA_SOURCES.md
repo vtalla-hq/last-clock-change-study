@@ -59,5 +59,24 @@ From `uv run python ingest/parse.py`. BC and Alberta: none. Ontario: 1 (1 May 20
 Ontario zones: 36. Quebec, from 2019: 157, of which 96 on 9-12 September 2026, 41 on 21-23 June 2019
 and 4 on 11 November 2019.
 
+## Whose data, and on what terms
+Checked on 2026-12-27. `data/` is never in git, but `tests/ingest/fixtures` holds short excerpts of real files (rows and
+columns cut, values unchanged), because the hour-label checks only mean something on real demand. The `raw-live` branch
+holds whole files from Hydro-Quebec's live feeds and one from BC Hydro.
+
+| Source | Terms | How it was checked |
+|---|---|---|
+| AESO | Copying allowed for non-commercial, personal or educational use, if unmodified and with notices kept. The excerpts are cut down, so they may not fit this | [Legal page](https://www.aeso.ca/legal/), read |
+| IESO | A limited licence to use and reproduce, with the notice below | [Terms of use](https://www.ieso.ca/en/Terms-of-Use), read |
+| BC Hydro | Not confirmed. The [legal page](https://www.bchydro.com/siteinfo/legal.html) refuses automated readers. A search summary says permission is given case by case | Not read |
+| Hydro-Quebec | CC BY-NC 4.0: credit, no commercial use | [Licence page](https://www.hydroquebec.com/documents-data/open-data/licence.html), from a search summary |
+| Statistics Canada | Open licence, with credit | [Licence](https://www.statcan.gc.ca/en/reference/licence), read |
+| Environment and Climate Change Canada | Not confirmed | Not read |
+
+IESO's notice for the excerpts: Copyright © 2004-2026 Independent Electricity System Operator, all rights reserved. This
+information is subject to the Terms of Use set out in the IESO's website (www.ieso.ca).
+Adapted from Statistics Canada, High-frequency Electricity Data, 2026. This does not constitute an endorsement by Statistics Canada
+of this product.
+
 ## Not collected yet
 - Manitoba: the brief says it publishes no hourly demand. Not checked.

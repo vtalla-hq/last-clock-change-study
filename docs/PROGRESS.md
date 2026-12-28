@@ -12,10 +12,10 @@ analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, a
 | Fresh re-check of the fixes and a rehearsal of `final` | Done: safe to unseal |
 | A2: unseal once, run the plan | Done, fourth entry in `docs/RESULTS.md` |
 | A2: a new agent recomputes the result | Running (Opus, T3 task "A2 independent review of the result") |
-| Site: `dashboard/build.py` makes the public page | Built on made-up tables. After A2: `python -m dashboard.build --results data/results --out site`, delete `site/sample`, then fix wording, phone text size and the evening bar |
+| Site: the real report in `site/`, made by `dashboard/build.py` | Committed locally; pushed once the A2 review is back |
 | Walkthrough (`docs/OWNER_TASK.md`) | Done |
-| README, DEFEND, memo | Waits for A2 |
-| P1: release check | Waits for the site |
+| README, DEFEND | Done. A Neon agent is reviewing them and the page (T3 task "Page and docs review") |
+| P1: release check | Fresh clone of `f51cb33`: 110 passed, 41 skipped (need real files), warehouse builds, all nine planted defects caught. gitleaks: no leaks in 36 commits. No personal data; one noreply author. **Open: data terms, below** |
 
 ## Notes
 - Smart App Control on this computer blocks `pyarrow`'s files, so the analysis runs in WSL with the same lock file:
@@ -23,3 +23,10 @@ analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, a
 - Decided before unsealing: A2 uses the tables built on 26 December (checksums in `docs/RESULTS.md`). BC, Alberta, Ontario
   and Quebec each have all 672 hours of 2 to 29 November 2026. Only keys and blanks were counted to check that:
   no blank weather or Alberta price in days -56 to 28 of 2026.
+
+## For whoever makes the repo public
+- **Real data is in git.** `tests/ingest/fixtures` (980 KB, since `6d9da37`) has excerpts from BC Hydro, AESO, IESO, Hydro-Quebec,
+  Statistics Canada and ECCC. The `raw-live` branch has whole live files, which a bot adds to every 6 hours. Terms are in
+  `docs/DATA_SOURCES.md`: AESO's may not allow cut-down copies, and BC Hydro's weren't readable. This needs a decision before the repo
+  goes public. Options: accept it with the notices; move `raw-live` to its own private repo; or publish a copy without the
+  fixtures and their history.
