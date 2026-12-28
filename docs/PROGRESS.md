@@ -8,9 +8,10 @@ until A1 is reviewed, committed and pushed.
 | Step | State |
 |---|---|
 | A1: write `estimate_effect` and `fake_date_test` | Done. The nine tests that were skipped pass |
-| A1: a new agent recomputes the estimate with its own code | Next |
+| A1: a new agent recomputes the estimate with its own code | Running (Opus, T3 task "A1 independent recompute and review") |
 | A2: unseal once, run the plan, publish | Waits for A1 |
-| Site, README, DEFEND, walkthrough | Waits for A2 |
+| Site: `dashboard/build.py` becomes the public page, built on made-up tables | Running (Neon, T3 task "Last Clock Change: report page"), uncommitted |
+| README, DEFEND, walkthrough | Waits for A2 |
 | P1: release check | Waits for the site |
 
 ## Notes
