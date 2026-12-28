@@ -102,4 +102,4 @@ def test_final_refuses_code_that_misses_a_planted_effect(monkeypatch):
 
     fakes = run.main_effect.FakeDates(pd.DataFrame({"year": range(2007, 2026)}), 1.0, 0.0, 0.0)
     with pytest.raises(SystemExit, match="misses an effect"):
-        run.check_owner_code(always_zero, lambda window: fakes)
+        run.check_model(always_zero, lambda window: fakes)

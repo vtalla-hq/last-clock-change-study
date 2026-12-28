@@ -22,7 +22,7 @@ analysis = [
     "numpy==2.5.5",
     "openpyxl==3.1.5",
     "scipy==1.18.1",
-    "statsmodels==0.15.0",  # for the owner's model; nothing else imports it
+    "statsmodels==0.15.0",  # tests only: the plan written as one regression
 ]
 
 [tool.uv]

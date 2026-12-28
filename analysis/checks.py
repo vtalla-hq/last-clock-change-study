@@ -1,4 +1,4 @@
-"""The plan's checks. Most hand the owner's own model a changed table, so none of them contains a second model."""
+"""The plan's checks. Most hand the main model a changed table, so none of them contains a second model."""
 import numpy as np
 import pandas as pd
 
@@ -39,7 +39,7 @@ def drop_price_hours(panel, region="AB", share=PRICE_SHARE, last_day=PRIMARY_DAY
 
 
 def variants(panel, event_year=EVENT_YEAR, last_day=PRIMARY_DAYS):
-    """Every check as (name, table, extra arguments for the owner's estimate_effect)."""
+    """Every check as (name, table, extra arguments for estimate_effect)."""
     window = study_window(panel, last_day)
     yield "Provinces moved together before the change", pre_check_window(panel), {}
     recent = window[window["year"] >= QUEBEC_FROM]

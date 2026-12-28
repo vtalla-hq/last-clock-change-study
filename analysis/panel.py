@@ -1,4 +1,4 @@
-"""Read the marts. Anything after 31 October 2026 stays sealed until the owner unseals it."""
+"""Read the marts. Anything after 31 October 2026 stays sealed until the final run."""
 import hashlib
 from datetime import date
 from pathlib import Path
@@ -15,7 +15,7 @@ LAST_OPEN_DAY = date(2026, 10, 31)
 PRIMARY_DAYS = 28
 KEY = ["region", "local_date", "local_hour"]
 WEATHER = ["heating_degrees_24h", "cooling_degrees_24h"]
-# What the owner's model gets. The mart's sunrise, sunset and is_treated_province columns are left behind:
+# What the model gets. The mart's sunrise, sunset and is_treated_province columns are left behind:
 # daylight must not be a control, and which province counts as treated changes from check to check.
 MODEL_COLUMNS = ["region", "year", "local_date", "days_from_change", "is_after", "local_hour", "load_mw",
                  *WEATHER, "weekday", "is_holiday"]
@@ -27,7 +27,7 @@ class SealedDataError(RuntimeError):
 
 def require_sealed(rows):
     if (pd.to_datetime(rows["local_date"]) > pd.Timestamp(LAST_OPEN_DAY)).any():
-        raise SealedDataError(f"rows after {LAST_OPEN_DAY} are sealed until the owner's code is ready")
+        raise SealedDataError(f"rows after {LAST_OPEN_DAY} are sealed until the final run")
     return rows
 
 

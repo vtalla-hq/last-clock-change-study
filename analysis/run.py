@@ -2,7 +2,7 @@
 
     uv run --group analysis python -m analysis.run past             # checks on past years; works now
     uv run --group analysis python -m analysis.run demo             # made-up tables for the dashboard
-    uv run --group analysis python -m analysis.run final --unseal   # OWNER ONLY, once main_effect.py is written
+    uv run --group analysis python -m analysis.run final --unseal   # opens the sealed data; once, after review
 """
 import argparse
 
@@ -59,7 +59,7 @@ def weights_text(weights):
     return ", ".join(f"{name} {w:.2f}" for name, w in weights.sort_values(ascending=False).items() if w >= 0.005)
 
 
-def check_owner_code(estimate, fake_dates):
+def check_model(estimate, fake_dates):
     """Refuse to unseal for code that can't find an effect we planted. Uses made-up data only."""
     window = study_window(synthetic.make_panel({"BC": -0.02, "AB": 0.03}, wiggle=0.002))
     try:
@@ -102,7 +102,7 @@ def result_tables(panel, hours, estimate, fake_dates, last_day=PRIMARY_DAYS):
 
 
 def final(last_day):
-    check_owner_code(main_effect.estimate_effect, main_effect.fake_date_test)
+    check_model(main_effect.estimate_effect, main_effect.fake_date_test)
     panel, hours = load_panel(unseal=True), load_hours(unseal=True)
     require_complete(panel, (*main_effect.TREATED, main_effect.COMPARISON), last_day=last_day)
     tables = result_tables(panel, hours, main_effect.estimate_effect, main_effect.fake_date_test, last_day)
@@ -142,7 +142,7 @@ def demo():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=["past", "demo", "final"])
-    parser.add_argument("--unseal", action="store_true", help="read demand after 31 October 2026 (owner only)")
+    parser.add_argument("--unseal", action="store_true", help="read demand after 31 October 2026")
     parser.add_argument("--last-day", type=int, default=PRIMARY_DAYS, help="days after the change; 28 is primary")
     options = parser.parse_args(argv)
     if options.step != "final":

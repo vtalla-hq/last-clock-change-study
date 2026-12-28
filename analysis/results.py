@@ -43,7 +43,8 @@ def read_tables(folder):
 
 
 def markdown_table(frame):
-    cells = [[f"{v:.2f}" if isinstance(v, float) else str(v) for v in row] for row in frame.itertuples(index=False)]
+    cells = [["" if pd.isna(v) else f"{v:.2f}" if isinstance(v, float) else str(v) for v in row]
+             for row in frame.itertuples(index=False)]
     return ["| " + " | ".join(row) + " |" for row in [list(frame.columns), ["---"] * len(frame.columns), *cells]]
 
 

@@ -55,7 +55,7 @@ def test_price_check_needs_prices(panel):
         checks.drop_price_hours(panel.assign(price_cad_mwh=np.nan))
 
 
-def test_every_check_reaches_the_owners_model_with_the_right_table(panel):
+def test_every_check_reaches_the_model_with_the_right_table(panel):
     calls = []
 
     def recorder(window, treated=("BC", "AB"), comparison="ON_EX_NW", event_year=None):
