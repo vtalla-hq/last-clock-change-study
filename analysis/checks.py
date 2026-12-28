@@ -39,20 +39,27 @@ def drop_price_hours(panel, region="AB", share=PRICE_SHARE, last_day=PRIMARY_DAY
 
 
 def variants(panel, event_year=EVENT_YEAR, last_day=PRIMARY_DAYS):
-    """Every check as (name, table, extra arguments for estimate_effect)."""
+    """Every check as (name, function that makes the table, extra arguments for estimate_effect)."""
     window = study_window(panel, last_day)
-    yield "Provinces moved together before the change", pre_check_window(panel), {}
+    yield "Provinces moved together before the change", lambda: pre_check_window(panel), {}
     recent = window[window["year"] >= QUEBEC_FROM]
-    yield "Fake treatment: Ontario against Quebec", recent, {"treated": ("ON_EX_NW",), "comparison": "QC"}
-    yield "Without 2020 and 2021", window[~window["year"].isin([2020, 2021])], {}
+    yield "Fake treatment: Ontario against Quebec", lambda: recent, {"treated": ("ON_EX_NW",), "comparison": "QC"}
+    yield "Without 2020 and 2021", lambda: window[~window["year"].isin([2020, 2021])], {}
     for year in sorted(set(window["year"]) - {event_year}):
-        yield f"Without {year}", window[window["year"] != year], {}
-    cheap = study_window(drop_price_hours(panel, last_day=last_day), last_day)
-    yield "Alberta without its dearest 5% of hours", cheap, {"treated": ("AB",)}
+        yield f"Without {year}", lambda year=year: window[window["year"] != year], {}
+    yield ("Alberta without its dearest 5% of hours",
+           lambda: study_window(drop_price_hours(panel, last_day=last_day), last_day), {"treated": ("AB",)})
+
+
+def attempt(name, work):
+    """(name, answer), or (name with the reason, None). The seal opens once, so one failure can't lose the run."""
+    try:
+        return name, work()
+    except Exception as error:
+        return f"{name} (FAILED: {error})", None
 
 
 def run_checks(panel, estimate, event_year=EVENT_YEAR, last_day=PRIMARY_DAYS):
-    return pd.DataFrame([
-        {"check": name, "daily_pct": estimate(table, event_year=event_year, **arguments).daily_pct}
-        for name, table, arguments in variants(panel, event_year, last_day)
-    ])
+    answers = [attempt(name, lambda t=table, a=arguments: estimate(t(), event_year=event_year, **a).daily_pct)
+               for name, table, arguments in variants(panel, event_year, last_day)]
+    return pd.DataFrame(answers, columns=["check", "daily_pct"]).astype({"daily_pct": float})

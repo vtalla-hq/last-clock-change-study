@@ -75,13 +75,17 @@ def pre_check_window(panel):
 
 
 def require_complete(panel, regions, event_year=EVENT_YEAR, last_day=PRIMARY_DAYS):
-    """The event year needs all 24 hours of every day, or a half-arrived window would look like a result."""
-    rows = panel[panel["year"].eq(event_year) & panel["days_from_change"].between(-28, last_day)]
+    """The event year needs all 24 hours of every day, or a half-arrived window would look like a result.
+
+    Counted on the rows the model keeps, because hours without weather are dropped on the way there.
+    """
+    rows = study_window(panel, last_day)
+    rows = rows[rows["year"].eq(event_year)]
     expected = (28 + last_day) * 24
     for region in regions:
         found = int(rows["region"].eq(region).sum())
         if found != expected:
-            raise ValueError(f"{region} has {found} of {expected} hours in the {event_year} window")
+            raise ValueError(f"{region} has {found} of {expected} usable hours in the {event_year} window")
 
 
 def data_version(*paths):

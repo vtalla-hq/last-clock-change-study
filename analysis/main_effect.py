@@ -112,16 +112,20 @@ def estimate_effect(window: pd.DataFrame, treated: tuple[str, ...] = TREATED, co
     return Effect(float(by_region["daily_pct"].mean()), by_region, hourly)
 
 
+def fake_years(window, treated=TREATED, comparison=COMPARISON):
+    """The estimate for each year in the table, pretending that year was the event."""
+    rows = []
+    for year in sorted(window["year"].unique()):
+        fake = estimate_effect(window, treated, comparison, year)
+        rows.append({"year": year, "daily_pct": fake.daily_pct, "max_abs_hourly_pct": fake.hourly["pct"].abs().max()})
+    return pd.DataFrame(rows)
+
+
 def fake_date_test(window: pd.DataFrame, treated: tuple[str, ...] = TREATED, comparison: str = COMPARISON,
                    event_year: int = 2026) -> FakeDates:
     """Pretend each other year was the event, with the real event year left out, and compare."""
     real = estimate_effect(window, treated, comparison, event_year).daily_pct
-    ordinary = window[window["year"].ne(event_year)]
-    fakes = []
-    for year in sorted(ordinary["year"].unique()):
-        fake = estimate_effect(ordinary, treated, comparison, year)
-        fakes.append({"year": year, "daily_pct": fake.daily_pct, "max_abs_hourly_pct": fake.hourly["pct"].abs().max()})
-    placebos = pd.DataFrame(fakes)
+    placebos = fake_years(window[window["year"].ne(event_year)], treated, comparison)
     sizes = placebos["daily_pct"].abs()
     reach = np.percentile(sizes, 90)
     p_value = (1 + (sizes >= abs(real)).sum()) / (1 + len(sizes))

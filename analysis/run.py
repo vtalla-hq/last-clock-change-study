@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from analysis import main_effect, synthetic
-from analysis.checks import QUEBEC_FROM, run_checks, yearly_gap
+from analysis.checks import QUEBEC_FROM, attempt, run_checks, yearly_gap
 from analysis.panel import (
     EVENT_YEAR,
     LOAD_HOURS,
@@ -42,6 +42,16 @@ def past():
         gap = yearly_gap(window, one, other)["gap_pct"]
         rows.append({"periods": periods, "pair": f"{one} minus {other}", "years": len(gap), "mean %": gap.mean(),
                      "sd": gap.std(), "lowest %": gap.min(), "highest %": gap.max()})
+    window = study_window(panel)
+    sizes = []
+    for name, table, arguments in (
+            ("The main estimate", window, {}),
+            ("Provinces moved together before the change", pre_check_window(panel), {}),
+            ("Fake treatment: Ontario against Quebec", window[window["year"] >= QUEBEC_FROM],
+             {"treated": ("ON_EX_NW",), "comparison": "QC"})):
+        fakes = main_effect.fake_years(table, **arguments)["daily_pct"]
+        sizes.append({"estimate": name, "years": len(fakes), "mean %": fakes.mean(), "lowest %": fakes.min(),
+                      "highest %": fakes.max(), "90th percentile of size, %": np.percentile(fakes.abs(), 90)})
     hours = load_hours()
     controls = [(r, synthetic_control(hours, r, event_year=2025)) for r in main_effect.TREATED]
     blend = pd.DataFrame([{"region": r, "miss before, %": c.pre_rmse_pct, "gap after, %": c.pct,
@@ -50,6 +60,8 @@ def past():
                   data_version(PANEL, LOAD_HOURS, WEATHER_HOURS),
                   ["No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.", "",
                    *markdown_table(pd.DataFrame(rows)), "",
+                   "The main model with each past year in turn as the fake event, to read the 2026 numbers against:", "",
+                   *markdown_table(pd.DataFrame(sizes)), "",
                    "Synthetic control for 2025, adjusted for heating degrees. Both provinces changed clocks, so the "
                    "gap after should be near 0. Its size shows how far off this method can be:", "",
                    *markdown_table(blend)])
@@ -89,15 +101,16 @@ def result_tables(panel, hours, estimate, fake_dates, last_day=PRIMARY_DAYS):
                  "high": test.high, "p_value": test.p_value,
                  "verdict": verdict(test.p_value, test.low, test.high, len(test.placebos))}]
     headline += [{"scope": NAMES[r.region], "daily_pct": r.daily_pct} for r in effect.by_region.itertuples()]
-    controls = [(r, synthetic_control(hours, r, last_day=last_day)) for r in main_effect.TREATED]
+    controls = [attempt(r, lambda r=r: synthetic_control(hours, r, last_day=last_day)) for r in main_effect.TREATED]
     return {
         "headline": pd.DataFrame(headline),
         "hourly": effect.hourly.assign(largest_fake_year_pct=size),
         "profile": day_profile(window),
         "fake_years": test.placebos,
         "checks": run_checks(panel, estimate, last_day=last_day),
-        "synthetic_control": pd.DataFrame([{"region": r, "pct": c.pct, "pre_rmse_pct": c.pre_rmse_pct,
-                                            "weights": weights_text(c.weights)} for r, c in controls]),
+        "synthetic_control": pd.DataFrame([
+            {"region": r, "pct": c.pct, "pre_rmse_pct": c.pre_rmse_pct, "weights": weights_text(c.weights)}
+            if c else {"region": r, "pct": np.nan, "pre_rmse_pct": np.nan, "weights": ""} for r, c in controls]),
     }
 
 
@@ -111,7 +124,7 @@ def final(last_day):
     version = data_version(PANEL, LOAD_HOURS, WEATHER_HOURS)
     save_tables(tables, ROOT / "data" / ("results" if primary else f"results_{last_day}_days"), f"{label}; {version}")
     lines = [f"**{label}.**", ""]
-    for name in ("headline", "fake_years", "checks", "synthetic_control"):
+    for name in ("headline", "hourly", "fake_years", "checks", "synthetic_control"):
         lines += [f"### {name}", "", *markdown_table(tables[name]), ""]
     append_result(f"Effect of staying on daylight time, 2026: {label}",
                   f"python -m analysis.run final --unseal --last-day {last_day}", version, lines)

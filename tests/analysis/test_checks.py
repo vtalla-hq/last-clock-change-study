@@ -74,6 +74,12 @@ def test_every_check_reaches_the_model_with_the_right_table(panel):
     assert seen["Alberta without its dearest 5% of hours"][1] == ("AB",)
 
 
+def test_a_failed_check_is_reported_and_the_rest_survive(panel):
+    result = checks.run_checks(panel.assign(price_cad_mwh=np.nan), lambda *_, **__: SimpleNamespace(daily_pct=1.0))
+    failed = result[result["daily_pct"].isna()]
+    assert len(result) > 10 and list(failed["check"].str.contains("FAILED: AB has hours without a price")) == [True]
+
+
 # ---- Synthetic control ----
 
 def blend_hours(effect=0.0, event_year=2025, seed=1, cold_snap=0.0):

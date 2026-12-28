@@ -73,6 +73,10 @@ def test_a_half_arrived_window_is_refused(made_up):
     p.require_complete(made_up, ["BC", "AB"])
     with pytest.raises(ValueError, match="BC has 1343 of 1344"):
         p.require_complete(made_up.drop(made_up.query("region == 'BC' and year == 2026").index[-1]), ["BC"])
+    blank = made_up.copy()  # the model drops hours without weather, so they count as missing
+    blank.loc[blank.query("region == 'BC' and year == 2026").index[-24:], "heating_degrees_24h"] = None
+    with pytest.raises(ValueError, match="BC has 1320 of 1344 usable"):
+        p.require_complete(blank, ["BC"])
 
 
 def test_date_zero():
