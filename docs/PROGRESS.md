@@ -9,9 +9,11 @@ until A1 is reviewed, committed and pushed.
 |---|---|
 | A1: write `estimate_effect` and `fake_date_test` | Done. The nine tests that were skipped pass |
 | A1: a new agent recomputes the estimate with its own code | Done. Largest gap 1e-11 points on made-up data and on all 19 past years. Findings 1 to 5 fixed or written into the plan before unsealing |
+| Fresh re-check of the fixes and a rehearsal of `final` | Running (Opus, T3 task "A1 fresh re-check before unsealing") |
 | A2: unseal once, run the plan, publish | Waits for A1 |
-| Site: `dashboard/build.py` becomes the public page, built on made-up tables | Running (Neon, T3 task "Last Clock Change: report page"), uncommitted |
-| README, DEFEND, walkthrough | Waits for A2 |
+| Site: `dashboard/build.py` makes the public page | Built on made-up tables. After A2: `python -m dashboard.build --results data/results --out site`, delete `site/sample`, then fix wording, phone text size and the evening bar |
+| Walkthrough (`docs/OWNER_TASK.md`) | Done |
+| README, DEFEND, memo | Waits for A2 |
 | P1: release check | Waits for the site |
 
 ## Notes
