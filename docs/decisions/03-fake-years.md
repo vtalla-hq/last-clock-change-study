@@ -3,7 +3,7 @@
 **Decision.** The p-value and range come from pretending each of 2007 to 2025 was the change. No default
 standard errors are reported.
 
-**Why.** The policy changed once, in two provinces. The model has about 80,000 rows, but hours of a day move together
+**Why.** The policy changed once, in the two provinces studied. The model has about 80,000 rows, but hours of a day move together
 and so do the days of an odd November. Default errors treat them as separate evidence and come out far too small.
 
 **Considered.**

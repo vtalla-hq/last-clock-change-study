@@ -101,7 +101,7 @@ records the file's checksum.
 ## The tools
 
 **17. Why DuckDB, and what about Spark and Snowflake?**
-The hourly history is under 3 million rows and fits on a laptop. I timed Spark against DuckDB on the same job and DuckDB was faster.
+The hourly history is under 3 million rows and fits on a laptop. The agents timed Spark against DuckDB on the same job and DuckDB was faster.
 A Snowflake target is written but has never been run, so I don't claim experience with it from this.
 `spark/TIMING.md:7`, `dbt/profiles.yml:11`
 

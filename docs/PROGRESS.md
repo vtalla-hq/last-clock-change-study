@@ -14,7 +14,7 @@ analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, a
 | A2: a new agent recomputes the result | Running (Opus, T3 task "A2 independent review of the result") |
 | Site: the real report in `site/`, made by `dashboard/build.py` | Committed locally; pushed once the A2 review is back |
 | Walkthrough (`docs/OWNER_TASK.md`) | Done |
-| README, DEFEND | Done. A Neon agent is reviewing them and the page (T3 task "Page and docs review") |
+| README, DEFEND | Done. A Neon agent reviewed them and the page cold; its findings are fixed |
 | P1: release check | Fresh clone of `f51cb33`: 110 passed, 41 skipped (need real files), warehouse builds, all nine planted defects caught. gitleaks: no leaks in 36 commits. No personal data; one noreply author. **Open: data terms, below** |
 
 ## Notes

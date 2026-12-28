@@ -44,7 +44,7 @@ Needs [uv](https://docs.astral.sh/uv/). This runs the tests on made-up data and 
 uv run --group analysis pytest
 ```
 
-With real data (about 300 MB of downloads):
+With real data:
 
 ```
 python ingest/download.py --backfill
@@ -60,7 +60,7 @@ Operators revise old numbers, so a later download can give a slightly different 
 
 - **It can only find large effects.** "Effect found" needed more than 2.80% in size. Earlier research expected 1 to 2%. The
   range is also too wide to ever call "no meaningful effect". Both were written down before the data was opened.
-- The law changed once, in two provinces. With 19 earlier years, the p-value can't go below 0.05 however large the effect.
+- One event, and two provinces that can be studied. With 19 earlier years, the p-value can't go below 0.05 however large the effect.
 - Ontario's own demand reacts to its clock change. Earlier years are there to cancel that, and may not do so fully.
 - Only the first 28 days are used. The plan's later windows, to January and to March, haven't been run.
 - Reuse terms differ by source, and two are unconfirmed: [sources](docs/DATA_SOURCES.md#whose-data-and-on-what-terms).

@@ -100,7 +100,7 @@ def _hourly_chart(sheet, hourly):
 CSS = """
 :root{color-scheme:light dark;--bg:#f6f8fa;--surface:#ffffff;--ink:#111b27;--muted:#475666;--rule:#d4dde6;
 --band:#e5edf5;--dusk:#c45f08;--dusk-ink:#9a4800;--blue:#195591;--notice-bg:#fff3d1;
---notice-border:#b35900;--notice-ink:#5c2d00;--ease-out:cubic-bezier(0.23,1,0.32,1)}
+--notice-border:#b35900;--notice-ink:#5c2d00}
 @media(prefers-color-scheme:dark){:root{--bg:#101720;--surface:#16202c;--ink:#e9eff5;--muted:#9cb0c4;
 --rule:#283748;--band:#1f2f41;--dusk:#f0a13a;--dusk-ink:#f5b556;--blue:#72b2f2;
 --notice-bg:#2e2009;--notice-border:#e59b32;--notice-ink:#fde6b8}}
@@ -134,7 +134,6 @@ p{margin:0 0 12px;max-width:66ch}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 10px}
 .key-item{display:inline-flex;align-items:center;gap:7px}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
-.swatch-line{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
 .swatch-band{display:inline-block;width:16px;height:10px;border-radius:2px;background:var(--band);
 border:1px solid var(--rule);flex:none}
 .swatch-diamond{display:inline-block;width:10px;height:10px;transform:rotate(45deg);flex:none}
@@ -144,6 +143,7 @@ figcaption{margin:8px 0 0;line-height:1.5;max-width:72ch}
 .hour-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
 svg{width:100%;height:auto;display:block;overflow:hidden}
 svg text{fill:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.hour-grid svg text{font-size:14.5px}
 .svg-ink{fill:var(--ink)}.svg-dusk{fill:var(--dusk-ink);font-weight:700;font-size:13.5px}
 .svg-bold{fill:var(--ink);font-weight:600}
 .svg-halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
@@ -177,7 +177,7 @@ summary:hover{color:var(--ink)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.9em}
 #tip{position:fixed;display:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:13px;
 pointer-events:none;white-space:pre;border-radius:4px;z-index:30;font-variant-numeric:tabular-nums}
-@media(max-width:560px){svg text{font-size:16px}.svg-dusk{font-size:18px}}
+@media(max-width:560px){svg text,.hour-grid svg text{font-size:16px}.svg-dusk{font-size:18px}}
 @media(max-width:440px){.wrap{padding:20px 14px 48px}.chart-box{padding:10px 8px 8px}}
 """
 
@@ -390,11 +390,11 @@ def placebo_chart(fake_years, top):
         f'stroke="var(--surface)" stroke-width="2.5" data-tip="{escape(real_tip)}"/>'
     )
     out.append(
-        f'<text class="svg-dusk svg-halo" x="{label_x:.1f}" y="20" text-anchor="{label_anchor}">'
+        f'<text class="svg-dusk svg-halo" x="{label_x:.1f}" y="16" text-anchor="{label_anchor}">'
         f'2026: {signed_pct(real_pct)}</text>'
     )
     out.append(
-        f'<text class="svg-halo" x="{label_x:.1f}" y="37" text-anchor="{label_anchor}">'
+        f'<text class="svg-halo" x="{label_x:.1f}" y="38" text-anchor="{label_anchor}">'
         f'range {signed_pct(low)} to {signed_pct(high)}</text>'
     )
     out.append("</g></svg>")
@@ -447,7 +447,7 @@ def hour_chart(values, title, limit, cover):
 
     axis_y = h - bottom
     for hour in (0, 6, 12, 18, 23):
-        out.append(f'<text x="{x(hour):.1f}" y="{axis_y + 21}" text-anchor="middle">{hour}:00</text>')
+        out.append(f'<text x="{x(hour):.1f}" y="{axis_y + 24}" text-anchor="middle">{hour}:00</text>')
 
     points = " ".join(f"{x(hr):.1f},{y(val):.1f}" for hr, val in enumerate(values))
     out.append(f'<polyline class="line" stroke="var(--dusk)" points="{points}"/>')

@@ -85,7 +85,7 @@ seasonal loss of light is in `province x after x hour` already.
 
 **Why are default standard errors wrong?** A regression package assumes every row is a fresh piece of evidence.
 You have about 80,000 rows, so it reports tiny errors. But the hours of one cold Tuesday move together, and so do all the
-days of one odd November. The policy changed **once**, in two provinces. The honest question is "how
+days of one odd November. The policy changed **once**, in the two provinces studied. The honest question is "how
 big are the shifts in years when nothing happened?", which `fake_date_test` answers.
 
 ## 4. How `estimate_effect` works
