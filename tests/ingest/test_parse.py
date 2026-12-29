@@ -1,4 +1,6 @@
-"""The same checks on small samples (cut by make_fixtures.py, never committed) and on the full data/staged, where they exist.
+"""The same checks on small samples and on the full data/staged, where they exist.
+
+make_fixtures.py cuts the samples. They are never committed.
 
 Rows from November 2026 on never reach a test with their load: see the `recent` fixture.
 """
