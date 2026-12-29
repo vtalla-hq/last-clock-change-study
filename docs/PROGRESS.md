@@ -2,7 +2,7 @@
 
 For whoever continues this work. Trust only what you re-run.
 
-**Seal: opened once, on 2026-12-27, from commit `993efc3`.** Result: "Too early to tell". Any later change to the plan or the
+**Seal: opened once, on 2026-12-27, from commit `072cf8f`.** Result: "Too early to tell". Any later change to the plan or the
 analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, and both log entries stay.
 
 | Step | State |
@@ -15,7 +15,7 @@ analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, a
 | Site: the real report in `site/`, made by `dashboard/build.py` | Published after the A2 review |
 | Walkthrough (`docs/OWNER_TASK.md`) | Done |
 | README, DEFEND | Done. A Neon agent reviewed them and the page cold; its findings are fixed |
-| P1: release check | Fresh clone of `f51cb33`: 110 passed, 41 skipped (need real files), warehouse builds, all nine planted defects caught. gitleaks: no leaks in 36 commits. No personal data; one noreply author. **Open: data terms, below** |
+| P1: release check | Fresh clone of `488d819`: 110 passed, 41 skipped, with the excerpts still present, warehouse builds, all nine planted defects caught. gitleaks: no leaks in 36 commits. No personal data; one noreply author. Data terms: settled by publishing this copy without the excerpts |
 
 ## Notes
 - Smart App Control on this computer blocks `pyarrow`'s files, so the analysis runs in WSL with the same lock file:
@@ -24,9 +24,6 @@ analysis goes under "Amendments" in `ANALYSIS_PLAN.md` with a date and reason, a
   and Quebec each have all 672 hours of 2 to 29 November 2026. Only keys and blanks were counted to check that:
   no blank weather or Alberta price in days -56 to 28 of 2026.
 
-## For whoever makes the repo public
-- **Real data is in git.** `tests/ingest/fixtures` (980 KB, since `6d9da37`) has excerpts from BC Hydro, AESO, IESO, Hydro-Quebec,
-  Statistics Canada and ECCC. The `raw-live` branch has whole live files, which a bot adds to every 6 hours. Terms are in
-  `docs/DATA_SOURCES.md`: AESO's may not allow cut-down copies, and BC Hydro's weren't readable. This needs a decision before the repo
-  goes public. Options: accept it with the notices; move `raw-live` to its own private repo; or publish a copy without the
-  fixtures and their history.
+## Data
+- No operator data is in this repository or its history. Keep it so: `tests/ingest/fixtures` is ignored, and the job that saves
+  live feeds runs in the private working repository.

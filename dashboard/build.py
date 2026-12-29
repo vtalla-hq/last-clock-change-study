@@ -24,7 +24,7 @@ from analysis.synthetic import LABEL as SYNTHETIC_LABEL
 NAMES = {"BC": "BC", "AB": "Alberta", "ON_EX_NW": "Ontario without Northwest"}
 # Shaffer (2017), Table 2, model 4, as quoted in docs/PRIOR_ART.md. Effect of being on daylight time.
 SHAFFER = {"BC": -1.27, "AB": 1.54}
-REPO_URL = "https://github.com/vtalla-hq/last-clock-change"
+REPO_URL = "https://github.com/vtalla-hq/last-clock-change-study"
 PLAN_URL = f"{REPO_URL}/blob/main/ANALYSIS_PLAN.md"
 SOURCES = [
     ("headline", "The effect on daily use, its range and the call, by the rule in ANALYSIS_PLAN.md",

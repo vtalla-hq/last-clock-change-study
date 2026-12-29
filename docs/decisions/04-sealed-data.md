@@ -15,4 +15,4 @@ order and the results log, which only gets added to.
 
 **What had been seen.** A few raw rows, listed in `docs/DATA_SOURCES.md`.
 
-**Opened** once, on 2026-12-27, from commit `993efc3`, after two reviews by agents that hadn't written the code.
+**Opened** once, on 2026-12-27, from commit `072cf8f`, after two reviews by agents that hadn't written the code.

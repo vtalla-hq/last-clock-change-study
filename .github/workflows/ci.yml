@@ -1,5 +1,5 @@
 name: ci
-# Runs on made-up data and the short real excerpts in tests/ingest/fixtures; data/ is never in git.
+# Runs on made-up data. Tests that need the operators' files are skipped here; those files are never in git.
 on:
   push: {branches: [main]}
   pull_request:

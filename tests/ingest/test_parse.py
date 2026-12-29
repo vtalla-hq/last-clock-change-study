@@ -1,4 +1,4 @@
-"""The same checks on small committed samples and, when it exists, on the full data/staged.
+"""The same checks on small samples (cut by make_fixtures.py, never committed) and on the full data/staged, where they exist.
 
 Rows from November 2026 on never reach a test with their load: see the `recent` fixture.
 """
@@ -18,13 +18,17 @@ import parse as p  # noqa: E402
 HOUR, CUTOFF = p.HOUR, pd.Timestamp("2026-10-31")
 ZONE = {"BC": p.BC, "AB": p.AB}
 STAGED = p.STAGED if (p.STAGED / "weather.parquet").exists() else None
+SAMPLES = HERE / "fixtures"
+needs_samples = pytest.mark.skipif(not (SAMPLES / "manifest.csv").exists(),
+                                   reason="operators' files are not in git: run download.py, then make_fixtures.py")
 needs_staged = pytest.mark.skipif(STAGED is None, reason="run ingest/parse.py first")
 
 
-@pytest.fixture(scope="module", params=["samples", pytest.param("full", marks=needs_staged)])
+@pytest.fixture(scope="module", params=[pytest.param("samples", marks=needs_samples),
+                                        pytest.param("full", marks=needs_staged)])
 def tables(request):
     if request.param == "samples":
-        t = p.build(HERE / "fixtures")
+        t = p.build(SAMPLES)
     else:
         t = {n: pd.read_parquet(STAGED / f"{n}.parquet") for n in ("load", "price", "weather")}
     t["load"] = t["load"][t["load"]["hour_start_utc"] < CUTOFF]
@@ -278,13 +282,14 @@ def make_raw(tmp_path, files):
 WEATHER = "eccc_bc_vancouver_1108395_2013"
 
 
+@needs_samples
 def test_every_version_is_kept_and_blank_hours_are_not(tmp_path, monkeypatch):
     raw = make_raw(tmp_path, [
         ("2025-07-02T12:00:00+00:00", '"07/01/2025 01","10","1","100"\n"07/03/2025 01","-","1","-"\n'),
         ("2025-07-03T12:00:00+00:00", '"07/01/2025 01","10","1","101"\n')])
     # build() always joins weather, so lend it one real sample
-    sample = next(v for v in p.versions(HERE / "fixtures") if v[1] == WEATHER)
-    sample[3]["raw_path"] = HERE / "fixtures" / sample[3]["raw_path"]
+    sample = next(v for v in p.versions(SAMPLES) if v[1] == WEATHER)
+    sample[3]["raw_path"] = SAMPLES / sample[3]["raw_path"]
     real = p.versions
     monkeypatch.setattr(p, "versions", lambda r: [*real(r), sample])
     t = p.build(raw)

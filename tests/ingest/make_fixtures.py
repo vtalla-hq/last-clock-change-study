@@ -1,4 +1,5 @@
 """Cut small pieces out of data/raw into tests/ingest/fixtures, laid out like a raw folder.
+The output is ignored by git, because some operators' terms may not allow sharing it.
 
     uv run --with xlwt==1.3.0 python tests/ingest/make_fixtures.py
 

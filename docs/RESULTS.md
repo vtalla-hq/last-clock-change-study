@@ -1,6 +1,6 @@
 # Results log
 
-Written by `analysis/run.py`. Entries are added, never edited.
+Written by `analysis/run.py`. Entries are added, never edited, except that commit ids were updated when this copy was made.
 
 ## Past years only: do the checks run on real data?
 
@@ -8,7 +8,7 @@ Written by `analysis/run.py`. Entries are added, never edited.
 - Machine: Windows 11, AMD64, Python 3.12.10
 - Date: 2026-12-26
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491
-- Code: based on commit cf9fa38
+- Code: based on commit 50d0692
 
 No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.
 
@@ -31,7 +31,7 @@ Synthetic control for 2025, when BC and Alberta both changed clocks:
 - Machine: Windows 11, AMD64, Python 3.12.10
 - Date: 2026-12-26
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb
-- Code: based on commit cf9fa38
+- Code: based on commit 50d0692
 
 No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.
 
@@ -54,7 +54,7 @@ Synthetic control for 2025, adjusted for heating degrees. Both provinces changed
 - Machine: Linux 6.18.58.1-microsoft-standard-WSL2, x86_64, Python 3.12.16
 - Date: 2026-12-27
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb
-- Code: based on commit bacc9c7
+- Code: based on commit ba56ba6
 
 No 2026 rows were used. The first table is a raw comparison with no weather or calendar terms.
 
@@ -85,7 +85,7 @@ Synthetic control for 2025, adjusted for heating degrees. Both provinces changed
 - Machine: Linux 6.18.58.1-microsoft-standard-WSL2, x86_64, Python 3.12.16
 - Date: 2026-12-27
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943, fct_load_hour.parquet sha256 aead1f269491, dim_weather.parquet sha256 41809313b4eb
-- Code: based on commit 993efc3
+- Code: based on commit 072cf8f
 
 **Primary window.**
 
@@ -216,7 +216,7 @@ Synthetic control for 2025, adjusted for heating degrees. Both provinces changed
 - Machine: Linux 6.18.58.1-microsoft-standard-WSL2, x86_64, Python 3.12.16
 - Date: 2026-12-27
 - Data: mart_analysis_panel.parquet sha256 15fa0cd0c943
-- Code: based on commit 0d03bb8
+- Code: based on commit d7d5637
 
 **Run after the result was known, because a reviewer noticed that the fake years drift.** It doesn't replace the planned
 estimate. It shows how much the answer depends on which earlier years count as normal.

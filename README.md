@@ -34,12 +34,12 @@ grid operators, weather --> download --> parse --> dbt + DuckDB --> regression, 
 
 The [plan](ANALYSIS_PLAN.md) and the rule for calling a result were committed on 26 December 2026: after the change itself, but
 before any of that November's demand was analysed. The code was written and reviewed on
-made-up data and earlier years, then November 2026 was opened once, from commit `993efc3`. Separate agents
+made-up data and earlier years, then November 2026 was opened once, from commit `072cf8f`. Separate agents
 wrote their own versions of the regression, and got the same numbers for the 19 earlier years and then for 2026.
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/). This runs the tests on made-up data and short excerpts of real files. One test plants an effect and gets it back:
+Needs [uv](https://docs.astral.sh/uv/). This runs the tests on made-up data. One test plants an effect and gets it back. Tests that read the grid operators' real files are skipped until you download them:
 
 ```
 uv run --group analysis pytest
@@ -49,6 +49,7 @@ With real data:
 
 ```
 python ingest/download.py --backfill
+uv run --with xlwt==1.3.0 python tests/ingest/make_fixtures.py   # small samples for the skipped tests
 uv run python ingest/parse.py
 uv run --project dbt python dbt/run.py
 uv run --group analysis python -m analysis.run final --unseal
