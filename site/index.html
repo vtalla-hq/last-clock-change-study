@@ -4,215 +4,488 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101720" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8FAFC">
 <meta name="description" content="Did staying on daylight time change electricity use in BC and Alberta?">
 <title>Last Clock Change</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<script>
+(()=>{
+  try{
+    const saved=localStorage.getItem('lcc-theme');
+    if(saved==='light'||saved==='dark'){document.documentElement.dataset.theme=saved;}
+  }catch(_){}
+})();
+</script>
 <style>
-:root{color-scheme:light dark;--bg:#f6f8fa;--surface:#ffffff;--ink:#111b27;--muted:#475666;--rule:#d4dde6;
---band:#e5edf5;--dusk:#c45f08;--dusk-ink:#9a4800;--blue:#195591;--notice-bg:#fff3d1;
---notice-border:#b35900;--notice-ink:#5c2d00}
-@media(prefers-color-scheme:dark){:root{--bg:#101720;--surface:#16202c;--ink:#e9eff5;--muted:#9cb0c4;
---rule:#283748;--band:#1f2f41;--dusk:#f0a13a;--dusk-ink:#f5b556;--blue:#72b2f2;
---notice-bg:#2e2009;--notice-border:#e59b32;--notice-ink:#fde6b8}}
+:root{
+  color-scheme:light dark;
+  --bg:#F8FAFC;
+  --surface:#FFFFFF;
+  --band:#EEF2F7;
+  --ink:#0F172A;
+  --muted:#475569;
+  --rule:#CBD5E1;
+  --rule-soft:#E2E8F0;
+  --blue:#1E40AF;
+  --blue-soft:#DBEAFE;
+  --dusk:#EA580C;
+  --dusk-ink:#C2410C;
+  --dusk-tint:#FFF7ED;
+  --donor-1:#1E40AF;
+  --donor-2:#3B82F6;
+  --donor-3:#64748B;
+  --donor-4:#94A3B8;
+  --notice-bg:#FEF3C7;
+  --notice-border:#B45309;
+  --notice-ink:#78350F;
+  --font-serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1120;
+    --surface:#111827;
+    --band:#1E293B;
+    --ink:#F1F5F9;
+    --muted:#94A3B8;
+    --rule:#334155;
+    --rule-soft:#1E293B;
+    --blue:#60A5FA;
+    --blue-soft:#1E3A5F;
+    --dusk:#FB923C;
+    --dusk-ink:#FB923C;
+    --dusk-tint:#27170E;
+    --donor-1:#60A5FA;
+    --donor-2:#3B82F6;
+    --donor-3:#94A3B8;
+    --donor-4:#64748B;
+    --notice-bg:#2E2009;
+    --notice-border:#F59E0B;
+    --notice-ink:#FEF3C7;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1120;
+  --surface:#111827;
+  --band:#1E293B;
+  --ink:#F1F5F9;
+  --muted:#94A3B8;
+  --rule:#334155;
+  --rule-soft:#1E293B;
+  --blue:#60A5FA;
+  --blue-soft:#1E3A5F;
+  --dusk:#FB923C;
+  --dusk-ink:#FB923C;
+  --dusk-tint:#27170E;
+  --donor-1:#60A5FA;
+  --donor-2:#3B82F6;
+  --donor-3:#94A3B8;
+  --donor-4:#64748B;
+  --notice-bg:#2E2009;
+  --notice-border:#F59E0B;
+  --notice-ink:#FEF3C7;
+}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
-html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
-body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-color:var(--ink);background:var(--bg)}
-.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--bg);padding:8px 14px;font-weight:600;
-text-decoration:none;z-index:20}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:400 16px/1.64 var(--font-sans);color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--bg);padding:8px 14px;
+  font-weight:600;text-decoration:none;z-index:40;border-radius:3px}
 .skip:focus-visible{left:12px;top:12px}
-.wrap{max-width:860px;margin:0 auto;padding:28px 18px 64px}
-a{color:var(--blue);text-underline-offset:3px}
-a:hover{color:var(--ink)}
-a:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:24px 22px 80px}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1px;
+  transition:color 140ms ease}
+@media(hover:hover) and (pointer:fine){a:hover{color:var(--ink)}}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,.scroll:focus-visible,
+  [tabindex="0"]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(0.97)}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+
+/* Masthead */
+.masthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-bottom:14px;margin-bottom:26px;border-bottom:1px solid var(--rule)}
+.masthead-note{font-size:13.5px;color:var(--muted);margin:0}
+.masthead-note strong{color:var(--ink);font-weight:600}
+.theme-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:4px;
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;
+  transition:background-color 150ms ease,border-color 150ms ease,transform 140ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.theme-btn:hover{border-color:var(--blue);color:var(--blue)}}
+.theme-btn svg{width:14px;height:14px;flex:none;display:block}
+
+/* Synthetic banner */
 .banner-synthetic{background:var(--notice-bg);color:var(--notice-ink);border:1px solid var(--notice-border);
-border-left:4px solid var(--notice-border);border-radius:4px;padding:10px 14px;margin:0 0 22px;font-size:15px}
+  border-left:4px solid var(--notice-border);border-radius:4px;padding:11px 15px;margin:0 0 24px;font-size:14.5px}
 .banner-synthetic strong{font-weight:700}
-h1{font-size:clamp(1.7rem,3.4vw,2.25rem);line-height:1.18;letter-spacing:-0.02em;margin:0 0 16px;
-max-width:26ch;text-wrap:balance}
-h2{font-size:1.25rem;line-height:1.25;letter-spacing:-0.015em;margin:44px 0 8px;
-text-wrap:balance;scroll-margin-top:20px}
-h3{font-size:1rem;line-height:1.3;margin:22px 0 6px}
-p{margin:0 0 12px;max-width:66ch}
-.answer{border-left:4px solid var(--muted);padding:2px 0 2px 16px;margin:0 0 14px}
+
+/* Editorial typography */
+h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(1.95rem,4vw,2.75rem);line-height:1.14;
+  letter-spacing:-0.02em;margin:0 0 14px;max-width:24ch;text-wrap:balance;color:var(--ink)}
+.lead{font-size:1.05rem;line-height:1.62;color:var(--muted);max-width:64ch;margin:0 0 22px}
+section{margin-top:48px;padding-top:26px;border-top:1px solid var(--rule-soft)}
+h2{font-family:var(--font-serif);font-weight:600;font-size:clamp(1.35rem,2.3vw,1.62rem);line-height:1.22;
+  letter-spacing:-0.015em;margin:0 0 10px;text-wrap:balance;scroll-margin-top:24px;color:var(--ink)}
+h3{font-family:var(--font-sans);font-weight:600;font-size:1rem;line-height:1.35;margin:26px 0 8px;color:var(--ink)}
+p{margin:0 0 12px;max-width:68ch}
+.muted,.key,figcaption{color:var(--muted);font-size:14px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* Hero verdict panel & identification spec bar */
+.answer{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--muted);
+  border-radius:4px;padding:18px 20px 16px;margin:0 0 14px}
 .answer.is-found{border-left-color:var(--dusk)}
 .answer.is-none{border-left-color:var(--blue)}
-.answer p{font-size:clamp(1.03rem,1.6vw,1.15rem);line-height:1.55;margin:0 0 6px;max-width:62ch}
-.answer .provinces{font-size:14px;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
-.data-line{font-size:13.5px;color:var(--muted);margin:0 0 24px;overflow-wrap:anywhere}
-.muted,.key,figcaption{color:var(--muted);font-size:14px}
-.key{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 10px}
-.key-item{display:inline-flex;align-items:center;gap:7px}
-.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
-.swatch-band{display:inline-block;width:16px;height:10px;border-radius:2px;background:var(--band);
-border:1px solid var(--rule);flex:none}
-.swatch-diamond{display:inline-block;width:10px;height:10px;transform:rotate(45deg);flex:none}
+.answer.is-unclear{border-left-color:var(--dusk)}
+.answer-prose{font-size:clamp(1.02rem,1.5vw,1.12rem);line-height:1.58;margin:0 0 16px;max-width:68ch;color:var(--ink)}
+.answer-prose strong{font-weight:700;color:var(--ink)}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;
+  padding:14px 0;margin:0 0 12px;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+.kpi{min-width:0}
+.kpi-label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.kpi-value{display:block;font-family:var(--font-mono);font-size:clamp(1.08rem,1.8vw,1.32rem);
+  font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi-value.is-2026{color:var(--dusk-ink)}
+.kpi-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.answer .provinces{font-size:13.5px;color:var(--muted);margin:0;font-family:var(--font-mono);
+  font-variant-numeric:tabular-nums}
+
+.spec-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);
+  border-radius:4px;background:var(--surface);margin:0 0 12px;overflow:hidden}
+.spec-cell{padding:10px 12px;border-right:1px solid var(--rule-soft);min-width:0}
+.spec-cell:last-child{border-right:none}
+.spec-k{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.spec-v{display:block;font-size:13px;font-weight:500;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}
+
+/* Figure frames & keys */
 figure{margin:0}
-.chart-box{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 12px 10px}
-figcaption{margin:8px 0 0;line-height:1.5;max-width:72ch}
-.hour-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
+.chart-box{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:16px 16px 12px}
+figcaption{margin:10px 0 0;line-height:1.54;max-width:74ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:0 0 12px}
+.key-item{display:inline-flex;align-items:center;gap:7px;font-size:13.5px}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.swatch-band{display:inline-block;width:18px;height:10px;border-radius:2px;background:var(--band);
+  border:1px solid var(--rule);flex:none}
+.swatch-diamond{display:inline-block;width:10px;height:10px;transform:rotate(45deg);flex:none}
+
+/* Interactive controls & live readout bars */
+.ctrl-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;
+  padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--rule-soft)}
+.seg{display:inline-flex;background:var(--band);border:1px solid var(--rule);border-radius:4px;padding:2px;gap:2px}
+.seg-btn{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:500;padding:5px 10px;
+  border-radius:3px;transition:background-color 150ms ease,color 150ms ease,transform 140ms var(--ease-out)}
+.seg-btn[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 2px rgba(15,23,42,0.08)}
+@media(hover:hover) and (pointer:fine){.seg-btn:not([aria-pressed="true"]):hover{color:var(--ink)}}
+
+.readout-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;
+  padding:10px 12px;background:var(--bg);border:1px solid var(--rule-soft);border-radius:4px;margin-bottom:12px}
+.readout-cell{min-width:0}
+.readout-k{display:block;font-size:11.5px;color:var(--muted)}
+.readout-v{display:block;font-family:var(--font-mono);font-size:14px;font-weight:600;color:var(--ink);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.readout-v.is-2026{color:var(--dusk-ink)}
+.readout-v.is-blue{color:var(--blue)}
+
+/* Placebo 20-year permutation strip */
+.perm-wrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft)}
+.perm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;
+  margin-bottom:8px;font-size:12.5px;color:var(--muted)}
+.perm-bars{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;align-items:end}
+.perm-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 1px 4px;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--muted);
+  transition:background-color 140ms ease,border-color 140ms ease,transform 140ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.perm-btn:hover{background:var(--band);border-color:var(--rule)}}
+.perm-btn.is-active{background:var(--blue-soft);border-color:var(--blue);color:var(--ink)}
+.perm-btn.is-2026.is-active{background:var(--dusk-tint);border-color:var(--dusk);color:var(--dusk-ink)}
+.perm-track{position:relative;width:100%;height:54px}
+.perm-zero{position:absolute;left:0;right:0;height:1px;background:var(--rule)}
+.perm-fill{position:absolute;left:22%;right:22%;border-radius:2px;background:var(--blue);opacity:0.82;
+  transition:opacity 140ms ease}
+.perm-btn.is-2026 .perm-fill{background:var(--dusk);opacity:1}
+.perm-btn.is-active .perm-fill{opacity:1}
+.perm-yr{font-family:var(--font-mono);font-size:10.5px;line-height:1;font-variant-numeric:tabular-nums}
+.perm-btn.is-2026 .perm-yr{color:var(--dusk-ink);font-weight:700}
+
+/* Synchronized 24-hour scrubber */
+.scrubber-panel{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;
+  margin-bottom:14px}
+.scrubber-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;
+  margin-bottom:12px}
+.scrubber-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 280px;min-width:0}
+.scrubber-ctl label{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.scrubber-range{flex:1 1 180px;min-width:140px;accent-color:var(--dusk);height:6px;cursor:pointer}
+.jump-group{display:flex;flex-wrap:wrap;gap:6px}
+.jump-btn{border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:500;
+  padding:5px 10px;border-radius:4px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  transition:border-color 140ms ease,background-color 140ms ease,color 140ms ease,transform 140ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.jump-btn:hover{border-color:var(--dusk);color:var(--dusk-ink)}}
+.jump-btn.is-active{background:var(--dusk-tint);border-color:var(--dusk);color:var(--dusk-ink);font-weight:600}
+
+.hour-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hour-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px}
+.hour-card-head h3{margin:0;font-size:1rem}
+.hour-card-stat{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--dusk-ink);
+  font-variant-numeric:tabular-nums}
+
+/* SVG styling */
 svg{width:100%;height:auto;display:block;overflow:hidden}
-svg text{fill:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
-.hour-grid svg text{font-size:14.5px}
-.svg-ink{fill:var(--ink)}.svg-dusk{fill:var(--dusk-ink);font-weight:700;font-size:13.5px}
+svg text{fill:var(--muted);font-family:var(--font-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.hour-grid svg text{font-size:12.5px}
+.svg-sans{font-family:var(--font-sans)}
+.svg-ink{fill:var(--ink)}
+.svg-dusk{fill:var(--dusk-ink);font-weight:700;font-size:13px}
 .svg-bold{fill:var(--ink);font-weight:600}
 .svg-halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
-.grid{stroke:var(--rule);stroke-width:1}.zero{stroke:var(--muted);stroke-width:1.25}
+.grid{stroke:var(--rule-soft);stroke-width:1}
+.axis-line{stroke:var(--rule);stroke-width:1}
+.zero{stroke:var(--muted);stroke-width:1.3}
 .line{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
-.hit{fill:transparent;touch-action:manipulation}
-@media(hover:hover) and (pointer:fine){.hit:hover{fill:var(--muted);fill-opacity:0.12}}
-.scroll{overflow-x:auto;max-width:100%;border-radius:4px}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 12px}
-th,td{padding:7px 12px 7px 0;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;
-font-variant-numeric:tabular-nums}
-th{font-weight:600;color:var(--ink)}
-td.num,th.num{text-align:right;white-space:nowrap}
-td.weights{overflow-wrap:anywhere;word-break:break-word;font-size:13px;line-height:1.45}
-.loo-grid{list-style:none;padding:0;margin:8px 0 16px;display:grid;
-grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:4px 14px}
-.loo-grid li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid var(--rule);
-font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.loo-year{color:var(--muted)}.loo-val{font-weight:500;color:var(--ink)}
-.limits{padding-left:20px;margin:6px 0 16px;max-width:66ch}
-.limits li{margin:0 0 6px}
-.links{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0;margin:8px 0 14px;list-style:none;font-size:14.5px}
-.csv-list{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:14px;color:var(--muted);
-margin:0 0 14px;line-height:1.6}
-.csv-list a{white-space:nowrap}
-.credits{font-size:13.5px;color:var(--muted);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
-details{margin-top:8px;border-top:1px solid var(--rule);padding-top:10px}
+.sync-cursor{stroke:var(--dusk);stroke-width:1.5;stroke-dasharray:3 2;pointer-events:none}
+.sync-dot{fill:var(--dusk);stroke:var(--surface);stroke-width:2;pointer-events:none}
+.placebo-dot{cursor:pointer;transition:opacity 140ms ease}
+.hit{fill:transparent;cursor:pointer;touch-action:manipulation}
+@media(hover:hover) and (pointer:fine){.hit:hover{fill:var(--blue);fill-opacity:0.08}}
+
+/* Tables */
+.scroll{overflow-x:auto;max-width:100%;border:1px solid var(--rule);border-radius:4px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--rule-soft);vertical-align:top;
+  font-variant-numeric:tabular-nums}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+thead th{font-weight:600;color:var(--ink);background:var(--bg);border-bottom:1px solid var(--rule);font-size:13px}
+td.num,th.num{text-align:right;white-space:nowrap;font-family:var(--font-mono);font-size:13.5px}
+td.weights{min-width:220px}
+
+/* Leave-one-out sensitivity strip */
+.loo-wrap{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px 16px 12px;
+  margin:10px 0 20px}
+.loo-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+  margin-bottom:8px;font-size:13px;color:var(--muted)}
+.loo-head strong{font-family:var(--font-mono);color:var(--ink);font-weight:600}
+.loo-grid{list-style:none;padding:10px 0 0;margin:10px 0 0;border-top:1px solid var(--rule-soft);
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:4px 12px}
+.loo-grid li{padding:0;border-radius:3px}
+.loo-btn{appearance:none;border:0;background:transparent;width:100%;display:flex;justify-content:space-between;
+  gap:8px;padding:4px 6px;border-radius:3px;font-size:12.5px;font-family:var(--font-mono);
+  font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;text-align:left;
+  transition:background-color 140ms ease}
+.loo-grid li.is-active .loo-btn{background:var(--blue-soft)}
+.loo-grid li.is-active .loo-year{color:var(--ink)}
+.loo-year{color:var(--muted)}.loo-val{font-weight:600;color:var(--ink)}
+
+/* Donor weight bars */
+.donor-bar{display:flex;height:10px;border-radius:2px;overflow:hidden;background:var(--band);
+  border:1px solid var(--rule-soft);margin-bottom:6px;max-width:340px}
+.donor-seg{height:100%;min-width:3px}
+.donor-seg-0{background:var(--donor-1)}
+.donor-seg-1{background:var(--donor-2)}
+.donor-seg-2{background:var(--donor-3)}
+.donor-seg-3{background:var(--donor-4)}
+.donor-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px;
+  color:var(--muted);line-height:1.45}
+.donor-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.donor-dot{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none}
+.donor-raw{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+
+/* Method, limits, links, disclosures */
+.limits{padding-left:20px;margin:8px 0 18px;max-width:68ch}
+.limits li{margin:0 0 8px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:10px 0 16px;list-style:none;font-size:14.5px;
+  font-weight:500}
+.data-line{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin:0 0 14px;
+  overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--rule-soft);border-radius:4px;
+  padding:8px 12px}
+.csv-list{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:13.5px;color:var(--muted);
+  margin:0 0 16px;line-height:1.7}
+.csv-list a{white-space:nowrap;font-family:var(--font-mono);font-size:13px}
+.credits{font-size:13.5px;color:var(--muted);margin:16px 0 0;padding-top:14px;border-top:1px solid var(--rule)}
+details{margin-top:8px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);padding:10px 14px}
 summary{cursor:pointer;font-weight:600;color:var(--blue);display:inline-block;padding:4px 2px;
-touch-action:manipulation}
-summary:hover{color:var(--ink)}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.9em}
-#tip{position:fixed;display:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:13px;
-pointer-events:none;white-space:pre;border-radius:4px;z-index:30;font-variant-numeric:tabular-nums}
-@media(max-width:560px){svg text,.hour-grid svg text{font-size:16px}.svg-dusk{font-size:18px}}
-@media(max-width:440px){.wrap{padding:20px 14px 48px}.chart-box{padding:10px 8px 8px}}
+  touch-action:manipulation;font-size:14.5px}
+@media(hover:hover) and (pointer:fine){summary:hover{color:var(--ink)}}
+details[open] summary{margin-bottom:8px}
+code{font-family:var(--font-mono);font-size:0.88em;background:var(--band);padding:1px 4px;border-radius:3px}
+#tip{position:fixed;display:none;background:var(--ink);color:var(--bg);padding:7px 10px;font-size:12.5px;
+  font-family:var(--font-mono);pointer-events:none;white-space:pre;border-radius:4px;z-index:50;
+  font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgba(15,23,42,0.22)}
+
+/* Responsive breakpoints */
+@media(max-width:780px){
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-cell{border-bottom:1px solid var(--rule-soft)}
+  .hour-grid{grid-template-columns:1fr}
+  .readout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .perm-bars{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
+  .perm-track{height:42px}
+  svg text{font-size:13px}
+  .hour-grid svg text{font-size:14px}
+  .svg-dusk{font-size:14.5px}
+}
+@media(max-width:440px){
+  .wrap{padding:16px 14px 56px}
+  .answer{padding:14px 14px 12px}
+  .chart-box,.scrubber-panel,.loo-wrap{padding:12px 10px 10px}
+  th,td{padding:8px 10px}
+  .spec-bar{grid-template-columns:1fr}
+  .spec-cell{border-right:none}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <div class="wrap">
+<header class="masthead">
+  <p class="masthead-note"><strong>Last Clock Change</strong>, Western Canada electricity demand study (Nov 2026)</p>
+  <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false" aria-label="Switch color theme">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg><span class="theme-lbl">Dark theme</span>
+  </button>
+</header>
 <main id="main">
 
 <h1>Did staying on daylight time change electricity use in BC and Alberta?</h1>
-<p>On 1 November 2026 most of BC and Alberta stayed on daylight time. Most of Ontario went back an hour, so it is the
-comparison.</p>
-<div class="answer is-unclear"><p><strong>Too early to tell.</strong> The best estimate for BC and Alberta is a change of +0.62% in daily use, but the range runs from -2.02% to +3.26% (p = 0.95). Ordinary years move about this much on their own: 18 of 19 earlier years shifted at least as far.</p><p class="provinces">By province: BC +1.36%, Alberta -0.13%.</p></div>
+<p class="lead">On 1 November 2026 most of BC and Alberta stayed on daylight time. Most of Ontario went back an hour,
+so it serves as the comparison.</p>
+<div class="answer is-unclear"><p class="answer-prose"><strong>Too early to tell.</strong> The best estimate for BC and Alberta is a change of +0.62% in daily use, but the range runs from -2.02% to +3.26% (p = 0.95). Ordinary years move about this much on their own: 18 of 19 earlier years shifted at least as far.</p><div class="kpi-strip"><div class="kpi"><span class="kpi-label">Daily use (Nov 2026)</span><span class="kpi-value is-2026">+0.62%</span><span class="kpi-sub">BC + Alberta average</span></div><div class="kpi"><span class="kpi-label">90% placebo range</span><span class="kpi-value">-2.02% to +3.26%</span><span class="kpi-sub">90th-percentile placebo interval</span></div><div class="kpi"><span class="kpi-label">Randomization p-value</span><span class="kpi-value">p = 0.95</span><span class="kpi-sub">Two-sided exact test</span></div><div class="kpi"><span class="kpi-label">Placebo extremity</span><span class="kpi-value">18 of 19</span><span class="kpi-sub">Ordinary years at least as far</span></div></div><p class="provinces">By province: BC +1.36%, Alberta -0.13%.</p></div>
+<div class="spec-bar" role="region" aria-label="Identification design summary"><div class="spec-cell"><span class="spec-k">Estimator</span><span class="spec-v">Triple difference (DDD) + Weather/Holiday</span></div><div class="spec-cell"><span class="spec-k">Window</span><span class="spec-v">28d pre vs 28d post</span></div><div class="spec-cell"><span class="spec-k">Comparison</span><span class="spec-v">BC + AB vs ON (ex-NW)</span></div><div class="spec-cell"><span class="spec-k">Placebo pool</span><span class="spec-v">19 Placebo Years (2007–2025)</span></div><div class="spec-cell"><span class="spec-k">Protocol</span><span class="spec-v">Plan locked Dec 26, 2026 (pre-analysis)</span></div></div>
 
 <section aria-labelledby="sec-crowd">
 <h2 id="sec-crowd">2026 among the 19 ordinary years</h2>
 <p class="muted">The same model was run 19 times pretending each earlier year was the clock change. If 2026 sits inside
 that crowd, ordinary years move just as much; if it sits outside, there is a shift to report.</p>
-<figure><div class="chart-box"><svg viewBox="0 0 540 232" role="img" aria-label="2026 estimate (+0.62%, range -2.02% to +3.26%) compared with 19 ordinary years from 2007 to 2025, which span -2.80% in 2025 to +2.49% in 2011."><line class="grid" x1="30.0" x2="30.0" y1="52" y2="180"/><text x="30.0" y="198" text-anchor="middle">-4%</text><line class="grid" x1="150.0" x2="150.0" y1="52" y2="180"/><text x="150.0" y="198" text-anchor="middle">-2%</text><line class="zero" x1="270.0" x2="270.0" y1="52" y2="180"/><text class="svg-bold" x="270.0" y="198" text-anchor="middle">0%</text><line class="grid" x1="390.0" x2="390.0" y1="52" y2="180"/><text x="390.0" y="198" text-anchor="middle">+2%</text><line class="grid" x1="510.0" x2="510.0" y1="52" y2="180"/><text x="510.0" y="198" text-anchor="middle">+4%</text><line class="grid" x1="30" x2="510" y1="180" y2="180"/><text x="270.0" y="226" text-anchor="middle">Estimated change in daily electricity use (%)</text><rect x="102.2" y="102" width="317.2" height="64" rx="4" fill="var(--band)"/><text class="svg-halo" x="30" y="95" text-anchor="start">19 ordinary years (2007 to 2025)</text><text class="svg-halo" x="102.2" y="177" text-anchor="start">2025: -2.80%</text><text class="svg-halo" x="419.4" y="177" text-anchor="end">2011: +2.49%</text><circle cx="102.2" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2025 (ordinary year): -2.80%"/><circle cx="108.0" cy="120.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2018 (ordinary year): -2.70%"/><circle cx="112.5" cy="148.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2019 (ordinary year): -2.63%"/><circle cx="168.9" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2014 (ordinary year): -1.69%"/><circle cx="193.7" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2021 (ordinary year): -1.27%"/><circle cx="213.3" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2023 (ordinary year): -0.95%"/><circle cx="221.2" cy="120.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2022 (ordinary year): -0.81%"/><circle cx="222.2" cy="148.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2024 (ordinary year): -0.80%"/><circle cx="232.1" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2007 (ordinary year): -0.63%"/><circle cx="268.5" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2008 (ordinary year): -0.02%"/><circle cx="319.6" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2009 (ordinary year): +0.83%"/><circle cx="320.5" cy="120.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2016 (ordinary year): +0.84%"/><circle cx="354.5" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2013 (ordinary year): +1.41%"/><circle cx="361.7" cy="120.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2012 (ordinary year): +1.53%"/><circle cx="370.5" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2010 (ordinary year): +1.68%"/><circle cx="384.9" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2020 (ordinary year): +1.92%"/><circle cx="389.7" cy="120.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2017 (ordinary year): +1.99%"/><circle cx="398.0" cy="148.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2015 (ordinary year): +2.13%"/><circle cx="419.4" cy="134.0" r="5.5" fill="var(--blue)" fill-opacity="0.78" stroke="var(--surface)" stroke-width="1.5" data-tip="2011 (ordinary year): +2.49%"/><g id="mark-2026" data-dx="-37.2"><line x1="307.2" x2="307.2" y1="64" y2="166" stroke="var(--dusk)" stroke-width="2" stroke-dasharray="4 3"/><line x1="148.8" x2="465.6" y1="64" y2="64" stroke="var(--dusk)" stroke-width="3" stroke-linecap="round"/><line x1="148.8" x2="148.8" y1="59" y2="69" stroke="var(--dusk)" stroke-width="2"/><line x1="465.6" x2="465.6" y1="59" y2="69" stroke="var(--dusk)" stroke-width="2"/><circle cx="307.2" cy="64" r="7.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2.5" data-tip="2026: +0.62%
-Range -2.02% to +3.26%"/><text class="svg-dusk svg-halo" x="307.2" y="16" text-anchor="middle">2026: +0.62%</text><text class="svg-halo" x="307.2" y="38" text-anchor="middle">range -2.02% to +3.26%</text></g></svg></div><figcaption>Ordinary years from 2007 to 2025 ranged from -2.80% (2025) to +2.49% (2011). The 2026 estimate is +0.62% (range -2.02% to +3.26%), with 18 of 19 ordinary years at least as large.</figcaption></figure>
+<figure><div class="chart-box"><div class="ctrl-row"><div class="key" style="margin:0"><span class="key-item"><span class="swatch" style="background:var(--dusk)"></span>Nov 2026 (treatment)</span><span class="key-item"><span class="swatch" style="background:var(--blue)"></span>19 ordinary years</span></div><div class="seg" role="group" aria-label="Order permutation strip"><button class="seg-btn" type="button" data-placebo-sort="effect" aria-pressed="true">Sort by effect size</button><button class="seg-btn" type="button" data-placebo-sort="chrono" aria-pressed="false">Chronological</button></div></div><div class="readout-grid" aria-live="polite"><div class="readout-cell"><span class="readout-k">Selected year</span><span id="p-read-yr" class="readout-v is-2026">2026 (Treatment)</span></div><div class="readout-cell"><span class="readout-k">Daily shift</span><span id="p-read-est" class="readout-v is-2026">+0.62%</span></div><div class="readout-cell"><span class="readout-k">Magnitude rank</span><span id="p-read-rank" class="readout-v">#19 of 20 by |shift|</span></div><div class="readout-cell"><span class="readout-k">Randomization distribution</span><span id="p-read-cmp" class="readout-v">18 of 19 ordinary years >= |2026|</span></div></div><svg viewBox="0 0 540 240" role="img" aria-label="2026 estimate (+0.62%, range -2.02% to +3.26%) compared with 19 ordinary years from 2007 to 2025, which span -2.80% in 2025 to +2.49% in 2011."><line class="grid" x1="30.0" x2="30.0" y1="54" y2="186"/><text x="30.0" y="204" text-anchor="middle">-4%</text><line class="grid" x1="150.0" x2="150.0" y1="54" y2="186"/><text x="150.0" y="204" text-anchor="middle">-2%</text><line class="zero" x1="270.0" x2="270.0" y1="54" y2="186"/><text class="svg-bold" x="270.0" y="204" text-anchor="middle">0%</text><line class="grid" x1="390.0" x2="390.0" y1="54" y2="186"/><text x="390.0" y="204" text-anchor="middle">+2%</text><line class="grid" x1="510.0" x2="510.0" y1="54" y2="186"/><text x="510.0" y="204" text-anchor="middle">+4%</text><line class="axis-line" x1="30" x2="510" y1="186" y2="186"/><text class="svg-sans" x="270.0" y="234" text-anchor="middle">Estimated change in daily electricity use (%)</text><rect x="102.2" y="106" width="317.2" height="64" rx="4" fill="var(--band)"/><text class="svg-sans svg-halo" x="30" y="99" text-anchor="start">19 ordinary years (2007 to 2025)</text><text class="svg-halo" x="102.2" y="182" text-anchor="start">2025: -2.80%</text><text class="svg-halo" x="419.4" y="182" text-anchor="end">2011: +2.49%</text><circle id="placebo-ring" cx="307.2" cy="66" r="11.5" fill="none" stroke="var(--dusk)" stroke-width="2" stroke-dasharray="3 2" opacity="1"/><circle class="placebo-dot" cx="102.2" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2025" aria-label="2025 ordinary year -2.80%" data-tip="2025 (ordinary year): -2.80%
+Magnitude rank #1 of 20"/><circle class="placebo-dot" cx="108.0" cy="124.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2018" aria-label="2018 ordinary year -2.70%" data-tip="2018 (ordinary year): -2.70%
+Magnitude rank #2 of 20"/><circle class="placebo-dot" cx="112.5" cy="152.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2019" aria-label="2019 ordinary year -2.63%" data-tip="2019 (ordinary year): -2.63%
+Magnitude rank #3 of 20"/><circle class="placebo-dot" cx="168.9" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2014" aria-label="2014 ordinary year -1.69%" data-tip="2014 (ordinary year): -1.69%
+Magnitude rank #8 of 20"/><circle class="placebo-dot" cx="193.7" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2021" aria-label="2021 ordinary year -1.27%" data-tip="2021 (ordinary year): -1.27%
+Magnitude rank #12 of 20"/><circle class="placebo-dot" cx="213.3" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2023" aria-label="2023 ordinary year -0.95%" data-tip="2023 (ordinary year): -0.95%
+Magnitude rank #13 of 20"/><circle class="placebo-dot" cx="221.2" cy="124.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2022" aria-label="2022 ordinary year -0.81%" data-tip="2022 (ordinary year): -0.81%
+Magnitude rank #16 of 20"/><circle class="placebo-dot" cx="222.2" cy="152.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2024" aria-label="2024 ordinary year -0.80%" data-tip="2024 (ordinary year): -0.80%
+Magnitude rank #17 of 20"/><circle class="placebo-dot" cx="232.1" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2007" aria-label="2007 ordinary year -0.63%" data-tip="2007 (ordinary year): -0.63%
+Magnitude rank #18 of 20"/><circle class="placebo-dot" cx="268.5" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2008" aria-label="2008 ordinary year -0.02%" data-tip="2008 (ordinary year): -0.02%
+Magnitude rank #20 of 20"/><circle class="placebo-dot" cx="319.6" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2009" aria-label="2009 ordinary year +0.83%" data-tip="2009 (ordinary year): +0.83%
+Magnitude rank #15 of 20"/><circle class="placebo-dot" cx="320.5" cy="124.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2016" aria-label="2016 ordinary year +0.84%" data-tip="2016 (ordinary year): +0.84%
+Magnitude rank #14 of 20"/><circle class="placebo-dot" cx="354.5" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2013" aria-label="2013 ordinary year +1.41%" data-tip="2013 (ordinary year): +1.41%
+Magnitude rank #11 of 20"/><circle class="placebo-dot" cx="361.7" cy="124.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2012" aria-label="2012 ordinary year +1.53%" data-tip="2012 (ordinary year): +1.53%
+Magnitude rank #10 of 20"/><circle class="placebo-dot" cx="370.5" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2010" aria-label="2010 ordinary year +1.68%" data-tip="2010 (ordinary year): +1.68%
+Magnitude rank #9 of 20"/><circle class="placebo-dot" cx="384.9" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2020" aria-label="2020 ordinary year +1.92%" data-tip="2020 (ordinary year): +1.92%
+Magnitude rank #7 of 20"/><circle class="placebo-dot" cx="389.7" cy="124.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2017" aria-label="2017 ordinary year +1.99%" data-tip="2017 (ordinary year): +1.99%
+Magnitude rank #6 of 20"/><circle class="placebo-dot" cx="398.0" cy="152.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2015" aria-label="2015 ordinary year +2.13%" data-tip="2015 (ordinary year): +2.13%
+Magnitude rank #5 of 20"/><circle class="placebo-dot" cx="419.4" cy="138.0" r="5.5" fill="var(--blue)" fill-opacity="0.82" stroke="var(--surface)" stroke-width="1.5" tabindex="0" role="button" data-year="2011" aria-label="2011 ordinary year +2.49%" data-tip="2011 (ordinary year): +2.49%
+Magnitude rank #4 of 20"/><g id="mark-2026" data-dx="-37.2"><line x1="307.2" x2="307.2" y1="66" y2="170" stroke="var(--dusk)" stroke-width="2" stroke-dasharray="4 3"/><line x1="148.8" x2="465.6" y1="66" y2="66" stroke="var(--dusk)" stroke-width="3" stroke-linecap="round"/><line x1="148.8" x2="148.8" y1="61" y2="71" stroke="var(--dusk)" stroke-width="2"/><line x1="465.6" x2="465.6" y1="61" y2="71" stroke="var(--dusk)" stroke-width="2"/><circle class="placebo-dot" cx="307.2" cy="66" r="7.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2.5" tabindex="0" role="button" data-year="2026" aria-label="2026 treatment +0.62%" data-tip="2026 (treatment): +0.62%
+Range -2.02% to +3.26%"/><text class="svg-dusk svg-halo" x="307.2" y="17" text-anchor="middle">2026: +0.62%</text><text class="svg-halo" x="307.2" y="38" text-anchor="middle">90% range -2.02% to +3.26%</text></g></svg><div class="perm-wrap"><div class="perm-head"><span>Permutation rank strip (2007–2026)</span><span id="perm-order-note">Ordered by signed daily shift (most negative to most positive). Click any year.</span></div><div id="placebo-bars" class="perm-bars"></div><script id="placebo-data" type="application/json">{"real_pct":0.6198,"n_fake":19,"as_large":18,"items":[{"year":2025,"val":-2.7967,"cx":102.2,"cy":138,"is_real":false,"mag_rank":1},{"year":2018,"val":-2.7001,"cx":108.0,"cy":124,"is_real":false,"mag_rank":2},{"year":2019,"val":-2.6258,"cx":112.45,"cy":152,"is_real":false,"mag_rank":3},{"year":2014,"val":-1.6855,"cx":168.87,"cy":138,"is_real":false,"mag_rank":8},{"year":2021,"val":-1.2711,"cx":193.73,"cy":138,"is_real":false,"mag_rank":12},{"year":2023,"val":-0.9457,"cx":213.26,"cy":138,"is_real":false,"mag_rank":13},{"year":2022,"val":-0.8139,"cx":221.16,"cy":124,"is_real":false,"mag_rank":16},{"year":2024,"val":-0.7966,"cx":222.2,"cy":152,"is_real":false,"mag_rank":17},{"year":2007,"val":-0.6311,"cx":232.13,"cy":138,"is_real":false,"mag_rank":18},{"year":2008,"val":-0.0245,"cx":268.53,"cy":138,"is_real":false,"mag_rank":20},{"year":2009,"val":0.8267,"cx":319.6,"cy":138,"is_real":false,"mag_rank":15},{"year":2016,"val":0.8415,"cx":320.49,"cy":124,"is_real":false,"mag_rank":14},{"year":2013,"val":1.4089,"cx":354.54,"cy":138,"is_real":false,"mag_rank":11},{"year":2012,"val":1.5287,"cx":361.72,"cy":124,"is_real":false,"mag_rank":10},{"year":2010,"val":1.6756,"cx":370.54,"cy":138,"is_real":false,"mag_rank":9},{"year":2020,"val":1.9151,"cx":384.91,"cy":138,"is_real":false,"mag_rank":7},{"year":2017,"val":1.9949,"cx":389.69,"cy":124,"is_real":false,"mag_rank":6},{"year":2015,"val":2.1329,"cx":397.97,"cy":152,"is_real":false,"mag_rank":5},{"year":2011,"val":2.4896,"cx":419.37,"cy":138,"is_real":false,"mag_rank":4},{"year":2026,"val":0.6198,"cx":307.19,"cy":66,"is_real":true,"mag_rank":19}]}</script></div></div><figcaption>Ordinary years from 2007 to 2025 ranged from -2.80% (2025) to +2.49% (2011). The 2026 estimate is +0.62% (range -2.02% to +3.26%), with 18 of 19 ordinary years at least as large.</figcaption></figure>
 </section>
 
 <section aria-labelledby="sec-hourly">
 <h2 id="sec-hourly">Effect by hour of the local day</h2>
-<p class="muted">Percent change at each local clock hour. Inside the shaded band (&plusmn;5.83%), 2026 is no
-more extreme than the largest hourly shift seen in any fake year.</p>
-<div class="key">
-  <span class="key-item"><span class="swatch-band"></span>Fake-year band (&plusmn;5.83%)</span>
-</div>
-<div class="hour-grid"><figure><h3>BC</h3><div class="chart-box"><svg viewBox="0 0 460 234" role="img" aria-label="BC, percent change by local clock hour. Fake-year band is plus or minus 5.83%. Lowest hour is 16:00 at -3.30%; highest hour is 18:00 at +3.37%."><rect x="52" y="55.2" width="384" height="109.7" fill="var(--band)"/><line x1="52" x2="436" y1="55.2" y2="55.2" stroke="var(--rule)" stroke-dasharray="3 3"/><line x1="52" x2="436" y1="164.8" y2="164.8" stroke="var(--rule)" stroke-dasharray="3 3"/><line class="grid" x1="52" x2="436" y1="204.0" y2="204.0"/><text x="45" y="208.0" text-anchor="end">-10%</text><line class="grid" x1="52" x2="436" y1="157.0" y2="157.0"/><text x="45" y="161.0" text-anchor="end">-5%</text><line class="zero" x1="52" x2="436" y1="110.0" y2="110.0"/><text x="45" y="114.0" text-anchor="end">0%</text><line class="grid" x1="52" x2="436" y1="63.0" y2="63.0"/><text x="45" y="67.0" text-anchor="end">+5%</text><line class="grid" x1="52" x2="436" y1="16.0" y2="16.0"/><text x="45" y="20.0" text-anchor="end">+10%</text><text x="52.0" y="228" text-anchor="middle">0:00</text><text x="152.2" y="228" text-anchor="middle">6:00</text><text x="252.3" y="228" text-anchor="middle">12:00</text><text x="352.5" y="228" text-anchor="middle">18:00</text><text x="436.0" y="228" text-anchor="middle">23:00</text><polyline class="line" stroke="var(--dusk)" points="52.0,104.8 68.7,100.9 85.4,96.7 102.1,95.3 118.8,96.8 135.5,93.7 152.2,113.5 168.9,105.8 185.6,93.9 202.3,90.1 219.0,83.6 235.7,86.7 252.3,88.3 269.0,90.3 285.7,102.2 302.4,121.3 319.1,141.0 335.8,106.0 352.5,78.3 369.2,88.9 385.9,87.6 402.6,86.3 419.3,88.8 436.0,91.4"/><circle cx="319.1" cy="141.0" r="4" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><circle cx="352.5" cy="78.3" r="4" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><rect class="hit" x="43.7" y="16" width="16.7" height="188" data-tip="BC, 0:00
+<p class="muted">Percent change at each local clock hour. Inside the shaded band (&plusmn;5.83%), 2026 is no more extreme than the largest hourly shift seen in any fake year. Drag the scrubber or click any hour to compare BC and Alberta simultaneously.</p><div class="key"><span class="key-item"><span class="swatch-band"></span>Fake-year band (&plusmn;5.83%)</span><span class="key-item"><span class="swatch" style="background:var(--dusk)"></span>Nov 2026 hourly shift</span></div><div class="scrubber-panel"><div class="scrubber-top"><div class="scrubber-ctl"><label for="hour-scrubber">Scrub local hour (0:00–23:00)</label><input id="hour-scrubber" class="scrubber-range" type="range" min="0" max="23" step="1" value="16" aria-label="Local hour of day"></div><div class="jump-group" role="group" aria-label="Notable hours"><button type="button" class="jump-btn is-active" data-jump-hour="16" aria-pressed="true">16:00 dip</button><button type="button" class="jump-btn" data-jump-hour="18" aria-pressed="false">18:00 dusk peak</button><button type="button" class="jump-btn" data-jump-hour="5" aria-pressed="false">5:00 AB peak</button></div></div><div class="readout-grid" aria-live="polite" style="margin-bottom:0"><div class="readout-cell"><span class="readout-k">Local clock hour</span><span id="h-read-hr" class="readout-v">16:00 local</span></div><div class="readout-cell"><span class="readout-k">BC shift</span><span id="h-read-bc" class="readout-v is-2026">-3.30%</span></div><div class="readout-cell"><span class="readout-k">Alberta shift</span><span id="h-read-ab" class="readout-v is-2026">-2.56%</span></div><div class="readout-cell"><span class="readout-k">Placebo envelope (±5.83%)</span><span id="h-read-env" class="readout-v">2.53 pp inside ±5.83%</span></div></div><script id="hourly-data" type="application/json">{"limit":5.8348,"default_hour":16,"BC":{"values":[0.556,0.9652,1.4122,1.5667,1.4012,1.7382,-0.3773,0.442,1.7154,2.1172,2.8096,2.4769,2.3109,2.0922,0.8271,-1.1983,-3.3001,0.4286,3.3731,2.2432,2.3786,2.5165,2.2511,1.9775],"xs":[52.0,68.78,85.57,102.35,119.13,135.91,152.7,169.48,186.26,203.04,219.83,236.61,253.39,270.17,286.96,303.74,320.52,337.3,354.09,370.87,387.65,404.43,421.22,438.0],"ys":[106.77,102.93,98.73,97.27,98.83,95.66,115.55,107.84,95.87,92.1,85.59,88.72,90.28,92.33,104.23,123.26,143.02,107.97,80.29,90.91,89.64,88.35,90.84,93.41],"min_h":16,"max_h":18},"AB":{"values":[-1.0646,-0.1327,0.3061,0.7782,1.1797,1.9439,-0.2269,-0.0826,0.7926,0.3559,0.634,-0.1246,-0.6177,-1.0486,-1.7529,-2.549,-2.5628,-0.6784,0.9929,0.2756,0.4292,0.2861,0.1619,0.1813],"xs":[52.0,68.78,85.57,102.35,119.13,135.91,152.7,169.48,186.26,203.04,219.83,236.61,253.39,270.17,286.96,303.74,320.52,337.3,354.09,370.87,387.65,404.43,421.22,438.0],"ys":[122.01,113.25,109.12,104.68,100.91,93.73,114.13,112.78,104.55,108.65,106.04,113.17,117.81,121.86,128.48,135.96,136.09,118.38,102.67,109.41,107.97,109.31,110.48,110.3],"min_h":16,"max_h":5}}</script></div><div class="hour-grid"><figure><div class="hour-card-head"><h3>BC</h3><span id="hour-stat-BC" class="hour-card-stat">16:00 -3.30%</span></div><div class="chart-box"><svg viewBox="0 0 460 238" role="img" aria-label="BC, percent change by local clock hour. Fake-year band is plus or minus 5.83%. Lowest hour is 16:00 at -3.30%; highest hour is 18:00 at +3.37%."><rect x="52" y="57.2" width="386" height="109.7" fill="var(--band)"/><line x1="52" x2="438" y1="57.2" y2="57.2" stroke="var(--rule)" stroke-dasharray="3 3"/><line x1="52" x2="438" y1="166.8" y2="166.8" stroke="var(--rule)" stroke-dasharray="3 3"/><line class="grid" x1="52" x2="438" y1="206.0" y2="206.0"/><text x="45" y="210.0" text-anchor="end">-10%</text><line class="grid" x1="52" x2="438" y1="159.0" y2="159.0"/><text x="45" y="163.0" text-anchor="end">-5%</text><line class="zero" x1="52" x2="438" y1="112.0" y2="112.0"/><text x="45" y="116.0" text-anchor="end">0%</text><line class="grid" x1="52" x2="438" y1="65.0" y2="65.0"/><text x="45" y="69.0" text-anchor="end">+5%</text><line class="grid" x1="52" x2="438" y1="18.0" y2="18.0"/><text x="45" y="22.0" text-anchor="end">+10%</text><text x="52.0" y="230" text-anchor="middle">0:00</text><text x="152.7" y="230" text-anchor="middle">6:00</text><text x="253.4" y="230" text-anchor="middle">12:00</text><text x="354.1" y="230" text-anchor="middle">18:00</text><text x="438.0" y="230" text-anchor="middle">23:00</text><polyline class="line" stroke="var(--dusk)" points="52.0,106.8 68.8,102.9 85.6,98.7 102.3,97.3 119.1,98.8 135.9,95.7 152.7,115.5 169.5,107.8 186.3,95.9 203.0,92.1 219.8,85.6 236.6,88.7 253.4,90.3 270.2,92.3 287.0,104.2 303.7,123.3 320.5,143.0 337.3,108.0 354.1,80.3 370.9,90.9 387.7,89.6 404.4,88.3 421.2,90.8 438.0,93.4"/><circle cx="320.5" cy="143.0" r="3.8" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><circle cx="354.1" cy="80.3" r="3.8" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><line id="sync-line-BC" class="sync-cursor" x1="320.5" x2="320.5" y1="18" y2="206"/><circle id="sync-dot-BC" class="sync-dot" cx="320.5" cy="143.0" r="5.5"/><rect class="hit" x="43.6" y="18" width="16.8" height="188" data-sync-hour="0" data-tip="BC, 0:00
 Effect: +0.56%
-Fake-year band: ±5.83%"/><rect class="hit" x="60.3" y="16" width="16.7" height="188" data-tip="BC, 1:00
+Fake-year band: ±5.83%"/><rect class="hit" x="60.4" y="18" width="16.8" height="188" data-sync-hour="1" data-tip="BC, 1:00
 Effect: +0.97%
-Fake-year band: ±5.83%"/><rect class="hit" x="77.0" y="16" width="16.7" height="188" data-tip="BC, 2:00
+Fake-year band: ±5.83%"/><rect class="hit" x="77.2" y="18" width="16.8" height="188" data-sync-hour="2" data-tip="BC, 2:00
 Effect: +1.41%
-Fake-year band: ±5.83%"/><rect class="hit" x="93.7" y="16" width="16.7" height="188" data-tip="BC, 3:00
+Fake-year band: ±5.83%"/><rect class="hit" x="94.0" y="18" width="16.8" height="188" data-sync-hour="3" data-tip="BC, 3:00
 Effect: +1.57%
-Fake-year band: ±5.83%"/><rect class="hit" x="110.4" y="16" width="16.7" height="188" data-tip="BC, 4:00
+Fake-year band: ±5.83%"/><rect class="hit" x="110.7" y="18" width="16.8" height="188" data-sync-hour="4" data-tip="BC, 4:00
 Effect: +1.40%
-Fake-year band: ±5.83%"/><rect class="hit" x="127.1" y="16" width="16.7" height="188" data-tip="BC, 5:00
+Fake-year band: ±5.83%"/><rect class="hit" x="127.5" y="18" width="16.8" height="188" data-sync-hour="5" data-tip="BC, 5:00
 Effect: +1.74%
-Fake-year band: ±5.83%"/><rect class="hit" x="143.8" y="16" width="16.7" height="188" data-tip="BC, 6:00
+Fake-year band: ±5.83%"/><rect class="hit" x="144.3" y="18" width="16.8" height="188" data-sync-hour="6" data-tip="BC, 6:00
 Effect: -0.38%
-Fake-year band: ±5.83%"/><rect class="hit" x="160.5" y="16" width="16.7" height="188" data-tip="BC, 7:00
+Fake-year band: ±5.83%"/><rect class="hit" x="161.1" y="18" width="16.8" height="188" data-sync-hour="7" data-tip="BC, 7:00
 Effect: +0.44%
-Fake-year band: ±5.83%"/><rect class="hit" x="177.2" y="16" width="16.7" height="188" data-tip="BC, 8:00
+Fake-year band: ±5.83%"/><rect class="hit" x="177.9" y="18" width="16.8" height="188" data-sync-hour="8" data-tip="BC, 8:00
 Effect: +1.72%
-Fake-year band: ±5.83%"/><rect class="hit" x="193.9" y="16" width="16.7" height="188" data-tip="BC, 9:00
+Fake-year band: ±5.83%"/><rect class="hit" x="194.7" y="18" width="16.8" height="188" data-sync-hour="9" data-tip="BC, 9:00
 Effect: +2.12%
-Fake-year band: ±5.83%"/><rect class="hit" x="210.6" y="16" width="16.7" height="188" data-tip="BC, 10:00
+Fake-year band: ±5.83%"/><rect class="hit" x="211.4" y="18" width="16.8" height="188" data-sync-hour="10" data-tip="BC, 10:00
 Effect: +2.81%
-Fake-year band: ±5.83%"/><rect class="hit" x="227.3" y="16" width="16.7" height="188" data-tip="BC, 11:00
+Fake-year band: ±5.83%"/><rect class="hit" x="228.2" y="18" width="16.8" height="188" data-sync-hour="11" data-tip="BC, 11:00
 Effect: +2.48%
-Fake-year band: ±5.83%"/><rect class="hit" x="244.0" y="16" width="16.7" height="188" data-tip="BC, 12:00
+Fake-year band: ±5.83%"/><rect class="hit" x="245.0" y="18" width="16.8" height="188" data-sync-hour="12" data-tip="BC, 12:00
 Effect: +2.31%
-Fake-year band: ±5.83%"/><rect class="hit" x="260.7" y="16" width="16.7" height="188" data-tip="BC, 13:00
+Fake-year band: ±5.83%"/><rect class="hit" x="261.8" y="18" width="16.8" height="188" data-sync-hour="13" data-tip="BC, 13:00
 Effect: +2.09%
-Fake-year band: ±5.83%"/><rect class="hit" x="277.4" y="16" width="16.7" height="188" data-tip="BC, 14:00
+Fake-year band: ±5.83%"/><rect class="hit" x="278.6" y="18" width="16.8" height="188" data-sync-hour="14" data-tip="BC, 14:00
 Effect: +0.83%
-Fake-year band: ±5.83%"/><rect class="hit" x="294.1" y="16" width="16.7" height="188" data-tip="BC, 15:00
+Fake-year band: ±5.83%"/><rect class="hit" x="295.3" y="18" width="16.8" height="188" data-sync-hour="15" data-tip="BC, 15:00
 Effect: -1.20%
-Fake-year band: ±5.83%"/><rect class="hit" x="310.8" y="16" width="16.7" height="188" data-tip="BC, 16:00
+Fake-year band: ±5.83%"/><rect class="hit" x="312.1" y="18" width="16.8" height="188" data-sync-hour="16" data-tip="BC, 16:00
 Effect: -3.30%
-Fake-year band: ±5.83%"/><rect class="hit" x="327.5" y="16" width="16.7" height="188" data-tip="BC, 17:00
+Fake-year band: ±5.83%"/><rect class="hit" x="328.9" y="18" width="16.8" height="188" data-sync-hour="17" data-tip="BC, 17:00
 Effect: +0.43%
-Fake-year band: ±5.83%"/><rect class="hit" x="344.2" y="16" width="16.7" height="188" data-tip="BC, 18:00
+Fake-year band: ±5.83%"/><rect class="hit" x="345.7" y="18" width="16.8" height="188" data-sync-hour="18" data-tip="BC, 18:00
 Effect: +3.37%
-Fake-year band: ±5.83%"/><rect class="hit" x="360.9" y="16" width="16.7" height="188" data-tip="BC, 19:00
+Fake-year band: ±5.83%"/><rect class="hit" x="362.5" y="18" width="16.8" height="188" data-sync-hour="19" data-tip="BC, 19:00
 Effect: +2.24%
-Fake-year band: ±5.83%"/><rect class="hit" x="377.6" y="16" width="16.7" height="188" data-tip="BC, 20:00
+Fake-year band: ±5.83%"/><rect class="hit" x="379.3" y="18" width="16.8" height="188" data-sync-hour="20" data-tip="BC, 20:00
 Effect: +2.38%
-Fake-year band: ±5.83%"/><rect class="hit" x="394.3" y="16" width="16.7" height="188" data-tip="BC, 21:00
+Fake-year band: ±5.83%"/><rect class="hit" x="396.0" y="18" width="16.8" height="188" data-sync-hour="21" data-tip="BC, 21:00
 Effect: +2.52%
-Fake-year band: ±5.83%"/><rect class="hit" x="411.0" y="16" width="16.7" height="188" data-tip="BC, 22:00
+Fake-year band: ±5.83%"/><rect class="hit" x="412.8" y="18" width="16.8" height="188" data-sync-hour="22" data-tip="BC, 22:00
 Effect: +2.25%
-Fake-year band: ±5.83%"/><rect class="hit" x="427.7" y="16" width="16.7" height="188" data-tip="BC, 23:00
+Fake-year band: ±5.83%"/><rect class="hit" x="429.6" y="18" width="16.8" height="188" data-sync-hour="23" data-tip="BC, 23:00
 Effect: +1.98%
-Fake-year band: ±5.83%"/></svg></div><figcaption>Lowest at 16:00 (-3.30%), highest at 18:00 (+3.37%).</figcaption></figure><figure><h3>Alberta</h3><div class="chart-box"><svg viewBox="0 0 460 234" role="img" aria-label="Alberta, percent change by local clock hour. Fake-year band is plus or minus 5.83%. Lowest hour is 16:00 at -2.56%; highest hour is 5:00 at +1.94%."><rect x="52" y="55.2" width="384" height="109.7" fill="var(--band)"/><line x1="52" x2="436" y1="55.2" y2="55.2" stroke="var(--rule)" stroke-dasharray="3 3"/><line x1="52" x2="436" y1="164.8" y2="164.8" stroke="var(--rule)" stroke-dasharray="3 3"/><line class="grid" x1="52" x2="436" y1="204.0" y2="204.0"/><text x="45" y="208.0" text-anchor="end">-10%</text><line class="grid" x1="52" x2="436" y1="157.0" y2="157.0"/><text x="45" y="161.0" text-anchor="end">-5%</text><line class="zero" x1="52" x2="436" y1="110.0" y2="110.0"/><text x="45" y="114.0" text-anchor="end">0%</text><line class="grid" x1="52" x2="436" y1="63.0" y2="63.0"/><text x="45" y="67.0" text-anchor="end">+5%</text><line class="grid" x1="52" x2="436" y1="16.0" y2="16.0"/><text x="45" y="20.0" text-anchor="end">+10%</text><text x="52.0" y="228" text-anchor="middle">0:00</text><text x="152.2" y="228" text-anchor="middle">6:00</text><text x="252.3" y="228" text-anchor="middle">12:00</text><text x="352.5" y="228" text-anchor="middle">18:00</text><text x="436.0" y="228" text-anchor="middle">23:00</text><polyline class="line" stroke="var(--dusk)" points="52.0,120.0 68.7,111.2 85.4,107.1 102.1,102.7 118.8,98.9 135.5,91.7 152.2,112.1 168.9,110.8 185.6,102.5 202.3,106.7 219.0,104.0 235.7,111.2 252.3,115.8 269.0,119.9 285.7,126.5 302.4,134.0 319.1,134.1 335.8,116.4 352.5,100.7 369.2,107.4 385.9,106.0 402.6,107.3 419.3,108.5 436.0,108.3"/><circle cx="319.1" cy="134.1" r="4" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><circle cx="135.5" cy="91.7" r="4" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><rect class="hit" x="43.7" y="16" width="16.7" height="188" data-tip="Alberta, 0:00
+Fake-year band: ±5.83%"/></svg></div><figcaption>Lowest at 16:00 (-3.30%), highest at 18:00 (+3.37%).</figcaption></figure><figure><div class="hour-card-head"><h3>Alberta</h3><span id="hour-stat-AB" class="hour-card-stat">16:00 -2.56%</span></div><div class="chart-box"><svg viewBox="0 0 460 238" role="img" aria-label="Alberta, percent change by local clock hour. Fake-year band is plus or minus 5.83%. Lowest hour is 16:00 at -2.56%; highest hour is 5:00 at +1.94%."><rect x="52" y="57.2" width="386" height="109.7" fill="var(--band)"/><line x1="52" x2="438" y1="57.2" y2="57.2" stroke="var(--rule)" stroke-dasharray="3 3"/><line x1="52" x2="438" y1="166.8" y2="166.8" stroke="var(--rule)" stroke-dasharray="3 3"/><line class="grid" x1="52" x2="438" y1="206.0" y2="206.0"/><text x="45" y="210.0" text-anchor="end">-10%</text><line class="grid" x1="52" x2="438" y1="159.0" y2="159.0"/><text x="45" y="163.0" text-anchor="end">-5%</text><line class="zero" x1="52" x2="438" y1="112.0" y2="112.0"/><text x="45" y="116.0" text-anchor="end">0%</text><line class="grid" x1="52" x2="438" y1="65.0" y2="65.0"/><text x="45" y="69.0" text-anchor="end">+5%</text><line class="grid" x1="52" x2="438" y1="18.0" y2="18.0"/><text x="45" y="22.0" text-anchor="end">+10%</text><text x="52.0" y="230" text-anchor="middle">0:00</text><text x="152.7" y="230" text-anchor="middle">6:00</text><text x="253.4" y="230" text-anchor="middle">12:00</text><text x="354.1" y="230" text-anchor="middle">18:00</text><text x="438.0" y="230" text-anchor="middle">23:00</text><polyline class="line" stroke="var(--dusk)" points="52.0,122.0 68.8,113.2 85.6,109.1 102.3,104.7 119.1,100.9 135.9,93.7 152.7,114.1 169.5,112.8 186.3,104.5 203.0,108.7 219.8,106.0 236.6,113.2 253.4,117.8 270.2,121.9 287.0,128.5 303.7,136.0 320.5,136.1 337.3,118.4 354.1,102.7 370.9,109.4 387.7,108.0 404.4,109.3 421.2,110.5 438.0,110.3"/><circle cx="320.5" cy="136.1" r="3.8" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><circle cx="135.9" cy="93.7" r="3.8" fill="var(--dusk)" stroke="var(--surface)" stroke-width="1.5"/><line id="sync-line-AB" class="sync-cursor" x1="320.5" x2="320.5" y1="18" y2="206"/><circle id="sync-dot-AB" class="sync-dot" cx="320.5" cy="136.1" r="5.5"/><rect class="hit" x="43.6" y="18" width="16.8" height="188" data-sync-hour="0" data-tip="Alberta, 0:00
 Effect: -1.06%
-Fake-year band: ±5.83%"/><rect class="hit" x="60.3" y="16" width="16.7" height="188" data-tip="Alberta, 1:00
+Fake-year band: ±5.83%"/><rect class="hit" x="60.4" y="18" width="16.8" height="188" data-sync-hour="1" data-tip="Alberta, 1:00
 Effect: -0.13%
-Fake-year band: ±5.83%"/><rect class="hit" x="77.0" y="16" width="16.7" height="188" data-tip="Alberta, 2:00
+Fake-year band: ±5.83%"/><rect class="hit" x="77.2" y="18" width="16.8" height="188" data-sync-hour="2" data-tip="Alberta, 2:00
 Effect: +0.31%
-Fake-year band: ±5.83%"/><rect class="hit" x="93.7" y="16" width="16.7" height="188" data-tip="Alberta, 3:00
+Fake-year band: ±5.83%"/><rect class="hit" x="94.0" y="18" width="16.8" height="188" data-sync-hour="3" data-tip="Alberta, 3:00
 Effect: +0.78%
-Fake-year band: ±5.83%"/><rect class="hit" x="110.4" y="16" width="16.7" height="188" data-tip="Alberta, 4:00
+Fake-year band: ±5.83%"/><rect class="hit" x="110.7" y="18" width="16.8" height="188" data-sync-hour="4" data-tip="Alberta, 4:00
 Effect: +1.18%
-Fake-year band: ±5.83%"/><rect class="hit" x="127.1" y="16" width="16.7" height="188" data-tip="Alberta, 5:00
+Fake-year band: ±5.83%"/><rect class="hit" x="127.5" y="18" width="16.8" height="188" data-sync-hour="5" data-tip="Alberta, 5:00
 Effect: +1.94%
-Fake-year band: ±5.83%"/><rect class="hit" x="143.8" y="16" width="16.7" height="188" data-tip="Alberta, 6:00
+Fake-year band: ±5.83%"/><rect class="hit" x="144.3" y="18" width="16.8" height="188" data-sync-hour="6" data-tip="Alberta, 6:00
 Effect: -0.23%
-Fake-year band: ±5.83%"/><rect class="hit" x="160.5" y="16" width="16.7" height="188" data-tip="Alberta, 7:00
+Fake-year band: ±5.83%"/><rect class="hit" x="161.1" y="18" width="16.8" height="188" data-sync-hour="7" data-tip="Alberta, 7:00
 Effect: -0.08%
-Fake-year band: ±5.83%"/><rect class="hit" x="177.2" y="16" width="16.7" height="188" data-tip="Alberta, 8:00
+Fake-year band: ±5.83%"/><rect class="hit" x="177.9" y="18" width="16.8" height="188" data-sync-hour="8" data-tip="Alberta, 8:00
 Effect: +0.79%
-Fake-year band: ±5.83%"/><rect class="hit" x="193.9" y="16" width="16.7" height="188" data-tip="Alberta, 9:00
+Fake-year band: ±5.83%"/><rect class="hit" x="194.7" y="18" width="16.8" height="188" data-sync-hour="9" data-tip="Alberta, 9:00
 Effect: +0.36%
-Fake-year band: ±5.83%"/><rect class="hit" x="210.6" y="16" width="16.7" height="188" data-tip="Alberta, 10:00
+Fake-year band: ±5.83%"/><rect class="hit" x="211.4" y="18" width="16.8" height="188" data-sync-hour="10" data-tip="Alberta, 10:00
 Effect: +0.63%
-Fake-year band: ±5.83%"/><rect class="hit" x="227.3" y="16" width="16.7" height="188" data-tip="Alberta, 11:00
+Fake-year band: ±5.83%"/><rect class="hit" x="228.2" y="18" width="16.8" height="188" data-sync-hour="11" data-tip="Alberta, 11:00
 Effect: -0.12%
-Fake-year band: ±5.83%"/><rect class="hit" x="244.0" y="16" width="16.7" height="188" data-tip="Alberta, 12:00
+Fake-year band: ±5.83%"/><rect class="hit" x="245.0" y="18" width="16.8" height="188" data-sync-hour="12" data-tip="Alberta, 12:00
 Effect: -0.62%
-Fake-year band: ±5.83%"/><rect class="hit" x="260.7" y="16" width="16.7" height="188" data-tip="Alberta, 13:00
+Fake-year band: ±5.83%"/><rect class="hit" x="261.8" y="18" width="16.8" height="188" data-sync-hour="13" data-tip="Alberta, 13:00
 Effect: -1.05%
-Fake-year band: ±5.83%"/><rect class="hit" x="277.4" y="16" width="16.7" height="188" data-tip="Alberta, 14:00
+Fake-year band: ±5.83%"/><rect class="hit" x="278.6" y="18" width="16.8" height="188" data-sync-hour="14" data-tip="Alberta, 14:00
 Effect: -1.75%
-Fake-year band: ±5.83%"/><rect class="hit" x="294.1" y="16" width="16.7" height="188" data-tip="Alberta, 15:00
+Fake-year band: ±5.83%"/><rect class="hit" x="295.3" y="18" width="16.8" height="188" data-sync-hour="15" data-tip="Alberta, 15:00
 Effect: -2.55%
-Fake-year band: ±5.83%"/><rect class="hit" x="310.8" y="16" width="16.7" height="188" data-tip="Alberta, 16:00
+Fake-year band: ±5.83%"/><rect class="hit" x="312.1" y="18" width="16.8" height="188" data-sync-hour="16" data-tip="Alberta, 16:00
 Effect: -2.56%
-Fake-year band: ±5.83%"/><rect class="hit" x="327.5" y="16" width="16.7" height="188" data-tip="Alberta, 17:00
+Fake-year band: ±5.83%"/><rect class="hit" x="328.9" y="18" width="16.8" height="188" data-sync-hour="17" data-tip="Alberta, 17:00
 Effect: -0.68%
-Fake-year band: ±5.83%"/><rect class="hit" x="344.2" y="16" width="16.7" height="188" data-tip="Alberta, 18:00
+Fake-year band: ±5.83%"/><rect class="hit" x="345.7" y="18" width="16.8" height="188" data-sync-hour="18" data-tip="Alberta, 18:00
 Effect: +0.99%
-Fake-year band: ±5.83%"/><rect class="hit" x="360.9" y="16" width="16.7" height="188" data-tip="Alberta, 19:00
+Fake-year band: ±5.83%"/><rect class="hit" x="362.5" y="18" width="16.8" height="188" data-sync-hour="19" data-tip="Alberta, 19:00
 Effect: +0.28%
-Fake-year band: ±5.83%"/><rect class="hit" x="377.6" y="16" width="16.7" height="188" data-tip="Alberta, 20:00
+Fake-year band: ±5.83%"/><rect class="hit" x="379.3" y="18" width="16.8" height="188" data-sync-hour="20" data-tip="Alberta, 20:00
 Effect: +0.43%
-Fake-year band: ±5.83%"/><rect class="hit" x="394.3" y="16" width="16.7" height="188" data-tip="Alberta, 21:00
+Fake-year band: ±5.83%"/><rect class="hit" x="396.0" y="18" width="16.8" height="188" data-sync-hour="21" data-tip="Alberta, 21:00
 Effect: +0.29%
-Fake-year band: ±5.83%"/><rect class="hit" x="411.0" y="16" width="16.7" height="188" data-tip="Alberta, 22:00
+Fake-year band: ±5.83%"/><rect class="hit" x="412.8" y="18" width="16.8" height="188" data-sync-hour="22" data-tip="Alberta, 22:00
 Effect: +0.16%
-Fake-year band: ±5.83%"/><rect class="hit" x="427.7" y="16" width="16.7" height="188" data-tip="Alberta, 23:00
+Fake-year band: ±5.83%"/><rect class="hit" x="429.6" y="18" width="16.8" height="188" data-sync-hour="23" data-tip="Alberta, 23:00
 Effect: +0.18%
 Fake-year band: ±5.83%"/></svg></div><figcaption>Lowest at 16:00 (-2.56%), highest at 5:00 (+1.94%).</figcaption></figure></div>
 </section>
@@ -226,8 +499,8 @@ and Alberta has a range in this chart; the province estimates and the 2017 numbe
   <span class="key-item"><span class="swatch-diamond" style="background:var(--blue)"></span>
   Shaffer (2017), earlier estimate</span>
 </div>
-<div class="chart-box"><svg viewBox="0 0 520 216" role="img" aria-label="Daily percent change comparison with Shaffer (2017): Average, this study +0.62% (range -2.02% to +3.26%); BC, this study +1.36%; BC, Shaffer (2017) -1.27%; Alberta, this study -0.13%; Alberta, Shaffer (2017) +1.54%"><line class="grid" x1="188.0" x2="188.0" y1="8" y2="184"/><text x="188.0" y="204" text-anchor="middle">-3%</text><line class="grid" x1="224.9" x2="224.9" y1="8" y2="184"/><text x="224.9" y="204" text-anchor="middle">-2%</text><line class="grid" x1="261.7" x2="261.7" y1="8" y2="184"/><text x="261.7" y="204" text-anchor="middle">-1%</text><line class="zero" x1="298.6" x2="298.6" y1="8" y2="184"/><text x="298.6" y="204" text-anchor="middle">0%</text><line class="grid" x1="335.4" x2="335.4" y1="8" y2="184"/><text x="335.4" y="204" text-anchor="middle">+1%</text><line class="grid" x1="372.3" x2="372.3" y1="8" y2="184"/><text x="372.3" y="204" text-anchor="middle">+2%</text><line class="grid" x1="409.1" x2="409.1" y1="8" y2="184"/><text x="409.1" y="204" text-anchor="middle">+3%</text><line class="grid" x1="446.0" x2="446.0" y1="8" y2="184"/><text x="446.0" y="204" text-anchor="middle">+4%</text><text class="svg-bold" x="176" y="28" text-anchor="end">Average, this study</text><line x1="224.1" x2="418.7" y1="24" y2="24" stroke="var(--dusk)" stroke-width="3" stroke-linecap="round"/><line x1="224.1" x2="224.1" y1="19" y2="29" stroke="var(--dusk)" stroke-width="2"/><line x1="418.7" x2="418.7" y1="19" y2="29" stroke="var(--dusk)" stroke-width="2"/><circle cx="321.4" cy="24" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/><text class="svg-bold" x="518" y="28" text-anchor="end">+0.62%</text><rect class="hit" x="188" y="10" width="258" height="28" data-tip="Average, this study: +0.62%
-Range -2.02% to +3.26%"/><line class="grid" x1="0" x2="520" y1="41.0" y2="41.0"/><text class="svg-ink" x="176" y="62" text-anchor="end">BC, this study</text><circle cx="348.9" cy="58" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/><text class="svg-ink" x="518" y="62" text-anchor="end">+1.36%</text><rect class="hit" x="188" y="44" width="258" height="28" data-tip="BC, this study: +1.36%"/><text class="svg-ink" x="176" y="96" text-anchor="end">BC, Shaffer (2017)</text><polygon points="251.8,86 257.8,92 251.8,98 245.8,92" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.5"/><text class="svg-ink" x="518" y="96" text-anchor="end">-1.27%</text><rect class="hit" x="188" y="78" width="258" height="28" data-tip="BC, Shaffer (2017): -1.27%"/><line class="grid" x1="0" x2="520" y1="109.0" y2="109.0"/><text class="svg-ink" x="176" y="130" text-anchor="end">Alberta, this study</text><circle cx="294.0" cy="126" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/><text class="svg-ink" x="518" y="130" text-anchor="end">-0.13%</text><rect class="hit" x="188" y="112" width="258" height="28" data-tip="Alberta, this study: -0.13%"/><text class="svg-ink" x="176" y="164" text-anchor="end">Alberta, Shaffer (2017)</text><polygon points="355.3,154 361.3,160 355.3,166 349.3,160" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.5"/><text class="svg-ink" x="518" y="164" text-anchor="end">+1.54%</text><rect class="hit" x="188" y="146" width="258" height="28" data-tip="Alberta, Shaffer (2017): +1.54%"/></svg></div>
+<div class="chart-box"><svg viewBox="0 0 500 226" role="img" aria-label="Daily percent change comparison with Shaffer (2017): Average, this study +0.62% (range -2.02% to +3.26%); BC, this study +1.36%; BC, Shaffer (2017) -1.27%; Alberta, this study -0.13%; Alberta, Shaffer (2017) +1.54%"><line class="grid" x1="178.0" x2="178.0" y1="8" y2="194"/><text x="178.0" y="214" text-anchor="middle">-3%</text><line class="grid" x1="214.3" x2="214.3" y1="8" y2="194"/><text x="214.3" y="214" text-anchor="middle">-2%</text><line class="grid" x1="250.6" x2="250.6" y1="8" y2="194"/><text x="250.6" y="214" text-anchor="middle">-1%</text><line class="zero" x1="286.9" x2="286.9" y1="8" y2="194"/><text x="286.9" y="214" text-anchor="middle">0%</text><line class="grid" x1="323.1" x2="323.1" y1="8" y2="194"/><text x="323.1" y="214" text-anchor="middle">+1%</text><line class="grid" x1="359.4" x2="359.4" y1="8" y2="194"/><text x="359.4" y="214" text-anchor="middle">+2%</text><line class="grid" x1="395.7" x2="395.7" y1="8" y2="194"/><text x="395.7" y="214" text-anchor="middle">+3%</text><line class="grid" x1="432.0" x2="432.0" y1="8" y2="194"/><text x="432.0" y="214" text-anchor="middle">+4%</text><text class="svg-sans svg-bold" x="166" y="28" text-anchor="end">Average, this study</text><line x1="213.5" x2="405.2" y1="24" y2="24" stroke="var(--dusk)" stroke-width="3" stroke-linecap="round"/><line x1="213.5" x2="213.5" y1="19" y2="29" stroke="var(--dusk)" stroke-width="2"/><line x1="405.2" x2="405.2" y1="19" y2="29" stroke="var(--dusk)" stroke-width="2"/><circle cx="309.3" cy="24" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/><text class="svg-bold" x="498" y="28" text-anchor="end">+0.62%</text><rect class="hit" x="178" y="10" width="254" height="28" data-tip="Average, this study: +0.62%
+Range -2.02% to +3.26%"/><line class="axis-line" x1="0" x2="500" y1="42.0" y2="42.0"/><text class="svg-sans svg-ink" x="166" y="64" text-anchor="end">BC, this study</text><circle cx="336.4" cy="60" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/><text class="svg-ink" x="498" y="64" text-anchor="end">+1.36%</text><rect class="hit" x="178" y="46" width="254" height="28" data-tip="BC, this study: +1.36%"/><text class="svg-sans svg-ink" x="166" y="100" text-anchor="end">BC, Shaffer (2017)</text><polygon points="240.8,90 246.8,96 240.8,102 234.8,96" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.5"/><text class="svg-ink" x="498" y="100" text-anchor="end">-1.27%</text><rect class="hit" x="178" y="82" width="254" height="28" data-tip="BC, Shaffer (2017): -1.27%"/><line class="axis-line" x1="0" x2="500" y1="114.0" y2="114.0"/><text class="svg-sans svg-ink" x="166" y="136" text-anchor="end">Alberta, this study</text><circle cx="282.3" cy="132" r="5.5" fill="var(--dusk)" stroke="var(--surface)" stroke-width="2"/><text class="svg-ink" x="498" y="136" text-anchor="end">-0.13%</text><rect class="hit" x="178" y="118" width="254" height="28" data-tip="Alberta, this study: -0.13%"/><text class="svg-sans svg-ink" x="166" y="172" text-anchor="end">Alberta, Shaffer (2017)</text><polygon points="342.7,162 348.7,168 342.7,174 336.7,168" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.5"/><text class="svg-ink" x="498" y="172" text-anchor="end">+1.54%</text><rect class="hit" x="178" y="154" width="254" height="28" data-tip="Alberta, Shaffer (2017): +1.54%"/></svg></div>
 </section>
 
 <section aria-labelledby="sec-checks">
@@ -235,7 +508,26 @@ Range -2.02% to +3.26%"/><line class="grid" x1="0" x2="520" y1="41.0" y2="41.0"/
 <p class="muted">Every estimate from the analysis plan is shown, including those that point another way. In ordinary
 years the first check has been as large as 4.55% and Ontario against Quebec
 2.53%, so sizes below that are no warning by themselves.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Alternative checks"><table><thead><tr><th scope="col">Check</th><th scope="col" class="num">Daily change</th></tr></thead><tbody><tr><td>Provinces moved together before the change</td><td class="num">+1.28%</td></tr><tr><td>Fake treatment: Ontario against Quebec</td><td class="num">+1.21%</td></tr><tr><td>Without 2020 and 2021</td><td class="num">+0.67%</td></tr><tr><td>Alberta without its dearest 5% of hours</td><td class="num">-0.18%</td></tr></tbody></table></div><h3>Leaving out one year at a time</h3><ul class="loo-grid"><li><span class="loo-year">Without 2007</span><span class="loo-val">+0.57%</span></li><li><span class="loo-year">Without 2008</span><span class="loo-val">+0.66%</span></li><li><span class="loo-year">Without 2009</span><span class="loo-val">+0.66%</span></li><li><span class="loo-year">Without 2010</span><span class="loo-val">+0.68%</span></li><li><span class="loo-year">Without 2011</span><span class="loo-val">+0.73%</span></li><li><span class="loo-year">Without 2012</span><span class="loo-val">+0.70%</span></li><li><span class="loo-year">Without 2013</span><span class="loo-val">+0.70%</span></li><li><span class="loo-year">Without 2014</span><span class="loo-val">+0.53%</span></li><li><span class="loo-year">Without 2015</span><span class="loo-val">+0.72%</span></li><li><span class="loo-year">Without 2016</span><span class="loo-val">+0.66%</span></li><li><span class="loo-year">Without 2017</span><span class="loo-val">+0.70%</span></li><li><span class="loo-year">Without 2018</span><span class="loo-val">+0.51%</span></li><li><span class="loo-year">Without 2019</span><span class="loo-val">+0.51%</span></li><li><span class="loo-year">Without 2020</span><span class="loo-val">+0.73%</span></li><li><span class="loo-year">Without 2021</span><span class="loo-val">+0.56%</span></li><li><span class="loo-year">Without 2022</span><span class="loo-val">+0.57%</span></li><li><span class="loo-year">Without 2023</span><span class="loo-val">+0.57%</span></li><li><span class="loo-year">Without 2024</span><span class="loo-val">+0.57%</span></li><li><span class="loo-year">Without 2025</span><span class="loo-val">+0.47%</span></li></ul><h3>Second method: synthetic control</h3><p class="muted">A weighted blend of Ontario zones and Quebec matched to each province before the change. Fit before is the typical daily miss before the change date. This method is rough: in 2025, when nothing special happened, it gave -3.50% for BC and -2.76% for Alberta, so it can't confirm or rule out a small effect.</p><div class="scroll" tabindex="0" role="region" aria-label="Synthetic control estimates"><table><thead><tr><th scope="col">Province</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Fit before</th><th scope="col">Donor blend</th></tr></thead><tbody><tr><th scope="row">BC</th><td class="num">+2.62%</td><td class="num">3.52%</td><td class="weights">ON_NORTHEAST 0.46, QC 0.42, ON_TORONTO 0.13</td></tr><tr><th scope="row">Alberta</th><td class="num">+3.62%</td><td class="num">2.57%</td><td class="weights">QC 0.79, ON_NORTHEAST 0.21</td></tr></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Alternative checks"><table><thead><tr><th scope="col">Check</th><th scope="col" class="num">Daily change</th></tr></thead><tbody><tr><td>Provinces moved together before the change</td><td class="num">+1.28%</td></tr><tr><td>Fake treatment: Ontario against Quebec</td><td class="num">+1.21%</td></tr><tr><td>Without 2020 and 2021</td><td class="num">+0.67%</td></tr><tr><td>Alberta without its dearest 5% of hours</td><td class="num">-0.18%</td></tr></tbody></table></div><h3>Leaving out one year at a time</h3><div class="loo-wrap"><div class="loo-head"><span>Stability across all 19 leave-one-out drops: <strong>+0.47% to +0.73%</strong></span><span id="loo-readout" class="mono" aria-live="polite">Full sample: +0.62%</span></div><svg viewBox="0 0 540 126" role="img" aria-label="Leave-one-out estimates across 19 dropped years span +0.47% to +0.73%, centered around the full estimate +0.62%."><line class="grid" x1="32.0" x2="32.0" y1="24" y2="78"/><text x="32.0" y="96" text-anchor="middle">+0.3%</text><line class="grid" x1="111.3" x2="111.3" y1="24" y2="78"/><text x="111.3" y="96" text-anchor="middle">+0.4%</text><line class="grid" x1="190.7" x2="190.7" y1="24" y2="78"/><text x="190.7" y="96" text-anchor="middle">+0.5%</text><line class="grid" x1="270.0" x2="270.0" y1="24" y2="78"/><text x="270.0" y="96" text-anchor="middle">+0.6%</text><line class="grid" x1="349.3" x2="349.3" y1="24" y2="78"/><text x="349.3" y="96" text-anchor="middle">+0.7%</text><line class="grid" x1="428.7" x2="428.7" y1="24" y2="78"/><text x="428.7" y="96" text-anchor="middle">+0.8%</text><line class="grid" x1="508.0" x2="508.0" y1="24" y2="78"/><text x="508.0" y="96" text-anchor="middle">+0.9%</text><line class="axis-line" x1="32" x2="508" y1="78" y2="78"/><rect x="165.1" y="38" width="210.5" height="28" rx="3" fill="var(--band)"/><line x1="285.7" x2="285.7" y1="20" y2="78" stroke="var(--dusk)" stroke-width="2" stroke-dasharray="4 3"/><text class="svg-dusk svg-halo" x="285.7" y="14" text-anchor="middle">Full sample: +0.62%</text><line x1="165.1" x2="165.1" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="165.1" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2025" data-loo-val="+0.47%" aria-label="Without 2025: +0.47%" data-tip="Without 2025: +0.47%
+Delta vs full: -0.15%"/><line x1="199.4" x2="199.4" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="199.4" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2019" data-loo-val="+0.51%" aria-label="Without 2019: +0.51%" data-tip="Without 2019: +0.51%
+Delta vs full: -0.11%"/><line x1="201.5" x2="201.5" y1="43.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="201.5" cy="43.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2018" data-loo-val="+0.51%" aria-label="Without 2018: +0.51%" data-tip="Without 2018: +0.51%
+Delta vs full: -0.11%"/><line x1="213.8" x2="213.8" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="213.8" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2014" data-loo-val="+0.53%" aria-label="Without 2014: +0.53%" data-tip="Without 2014: +0.53%
+Delta vs full: -0.09%"/><line x1="240.9" x2="240.9" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="240.9" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2021" data-loo-val="+0.56%" aria-label="Without 2021: +0.56%" data-tip="Without 2021: +0.56%
+Delta vs full: -0.06%"/><line x1="242.9" x2="242.9" y1="43.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="242.9" cy="43.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2024" data-loo-val="+0.57%" aria-label="Without 2024: +0.57%" data-tip="Without 2024: +0.57%
+Delta vs full: -0.05%"/><line x1="244.4" x2="244.4" y1="61.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="244.4" cy="61.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2023" data-loo-val="+0.57%" aria-label="Without 2023: +0.57%" data-tip="Without 2023: +0.57%
+Delta vs full: -0.05%"/><line x1="248.0" x2="248.0" y1="34.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="248.0" cy="34.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2022" data-loo-val="+0.57%" aria-label="Without 2022: +0.57%" data-tip="Without 2022: +0.57%
+Delta vs full: -0.05%"/><line x1="249.2" x2="249.2" y1="70.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="249.2" cy="70.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2007" data-loo-val="+0.57%" aria-label="Without 2007: +0.57%" data-tip="Without 2007: +0.57%
+Delta vs full: -0.05%"/><line x1="315.5" x2="315.5" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="315.5" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2008" data-loo-val="+0.66%" aria-label="Without 2008: +0.66%" data-tip="Without 2008: +0.66%
+Delta vs full: +0.04%"/><line x1="316.8" x2="316.8" y1="43.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="316.8" cy="43.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2016" data-loo-val="+0.66%" aria-label="Without 2016: +0.66%" data-tip="Without 2016: +0.66%
+Delta vs full: +0.04%"/><line x1="320.9" x2="320.9" y1="61.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="320.9" cy="61.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2009" data-loo-val="+0.66%" aria-label="Without 2009: +0.66%" data-tip="Without 2009: +0.66%
+Delta vs full: +0.04%"/><line x1="332.5" x2="332.5" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="332.5" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2010" data-loo-val="+0.68%" aria-label="Without 2010: +0.68%" data-tip="Without 2010: +0.68%
+Delta vs full: +0.06%"/><line x1="347.1" x2="347.1" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="347.1" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2012" data-loo-val="+0.70%" aria-label="Without 2012: +0.70%" data-tip="Without 2012: +0.70%
+Delta vs full: +0.08%"/><line x1="348.6" x2="348.6" y1="43.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="348.6" cy="43.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2017" data-loo-val="+0.70%" aria-label="Without 2017: +0.70%" data-tip="Without 2017: +0.70%
+Delta vs full: +0.08%"/><line x1="348.9" x2="348.9" y1="61.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="348.9" cy="61.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2013" data-loo-val="+0.70%" aria-label="Without 2013: +0.70%" data-tip="Without 2013: +0.70%
+Delta vs full: +0.08%"/><line x1="364.0" x2="364.0" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="364.0" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2015" data-loo-val="+0.72%" aria-label="Without 2015: +0.72%" data-tip="Without 2015: +0.72%
+Delta vs full: +0.10%"/><line x1="373.3" x2="373.3" y1="52.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="373.3" cy="52.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2020" data-loo-val="+0.73%" aria-label="Without 2020: +0.73%" data-tip="Without 2020: +0.73%
+Delta vs full: +0.11%"/><line x1="375.6" x2="375.6" y1="43.0" y2="78" stroke="var(--blue)" stroke-opacity="0.28" stroke-width="1"/><circle cx="375.6" cy="43.0" r="3.8" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.2" tabindex="0" role="button" data-loo-year="2011" data-loo-val="+0.73%" aria-label="Without 2011: +0.73%" data-tip="Without 2011: +0.73%
+Delta vs full: +0.11%"/><text class="svg-sans" x="270.0" y="122" text-anchor="middle">Estimated daily change when dropping one comparison year (%)</text></svg><ul class="loo-grid"><li><button type="button" class="loo-btn" data-loo-year="2007" data-loo-val="+0.57%" aria-pressed="false"><span class="loo-year">Without 2007</span><span class="loo-val">+0.57%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2008" data-loo-val="+0.66%" aria-pressed="false"><span class="loo-year">Without 2008</span><span class="loo-val">+0.66%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2009" data-loo-val="+0.66%" aria-pressed="false"><span class="loo-year">Without 2009</span><span class="loo-val">+0.66%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2010" data-loo-val="+0.68%" aria-pressed="false"><span class="loo-year">Without 2010</span><span class="loo-val">+0.68%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2011" data-loo-val="+0.73%" aria-pressed="false"><span class="loo-year">Without 2011</span><span class="loo-val">+0.73%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2012" data-loo-val="+0.70%" aria-pressed="false"><span class="loo-year">Without 2012</span><span class="loo-val">+0.70%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2013" data-loo-val="+0.70%" aria-pressed="false"><span class="loo-year">Without 2013</span><span class="loo-val">+0.70%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2014" data-loo-val="+0.53%" aria-pressed="false"><span class="loo-year">Without 2014</span><span class="loo-val">+0.53%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2015" data-loo-val="+0.72%" aria-pressed="false"><span class="loo-year">Without 2015</span><span class="loo-val">+0.72%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2016" data-loo-val="+0.66%" aria-pressed="false"><span class="loo-year">Without 2016</span><span class="loo-val">+0.66%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2017" data-loo-val="+0.70%" aria-pressed="false"><span class="loo-year">Without 2017</span><span class="loo-val">+0.70%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2018" data-loo-val="+0.51%" aria-pressed="false"><span class="loo-year">Without 2018</span><span class="loo-val">+0.51%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2019" data-loo-val="+0.51%" aria-pressed="false"><span class="loo-year">Without 2019</span><span class="loo-val">+0.51%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2020" data-loo-val="+0.73%" aria-pressed="false"><span class="loo-year">Without 2020</span><span class="loo-val">+0.73%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2021" data-loo-val="+0.56%" aria-pressed="false"><span class="loo-year">Without 2021</span><span class="loo-val">+0.56%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2022" data-loo-val="+0.57%" aria-pressed="false"><span class="loo-year">Without 2022</span><span class="loo-val">+0.57%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2023" data-loo-val="+0.57%" aria-pressed="false"><span class="loo-year">Without 2023</span><span class="loo-val">+0.57%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2024" data-loo-val="+0.57%" aria-pressed="false"><span class="loo-year">Without 2024</span><span class="loo-val">+0.57%</span></button></li><li><button type="button" class="loo-btn" data-loo-year="2025" data-loo-val="+0.47%" aria-pressed="false"><span class="loo-year">Without 2025</span><span class="loo-val">+0.47%</span></button></li></ul></div><h3>Second method: synthetic control</h3><p class="muted">A weighted blend of Ontario zones and Quebec matched to each province before the change. Fit before is the typical daily miss before the change date. This method is rough: in 2025, when nothing special happened, it gave -3.50% for BC and -2.76% for Alberta, so it can't confirm or rule out a small effect.</p><div class="scroll" tabindex="0" role="region" aria-label="Synthetic control estimates"><table><thead><tr><th scope="col">Province</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Fit before</th><th scope="col">Donor blend</th></tr></thead><tbody><tr><th scope="row">BC</th><td class="num">+2.62%</td><td class="num">3.52%</td><td class="weights"><div class="donor-bar" role="img" aria-label="ON_NORTHEAST 0.46, QC 0.42, ON_TORONTO 0.13"><span class="donor-seg donor-seg-0" style="width:45.54%" title="ON_NORTHEAST 0.46"></span><span class="donor-seg donor-seg-1" style="width:41.58%" title="QC 0.42"></span><span class="donor-seg donor-seg-2" style="width:12.87%" title="ON_TORONTO 0.13"></span></div><div class="donor-legend"><span class="donor-item"><span class="donor-dot donor-seg-0"></span>ON_NORTHEAST 0.46</span><span class="donor-item"><span class="donor-dot donor-seg-1"></span>QC 0.42</span><span class="donor-item"><span class="donor-dot donor-seg-2"></span>ON_TORONTO 0.13</span></div></td></tr><tr><th scope="row">Alberta</th><td class="num">+3.62%</td><td class="num">2.57%</td><td class="weights"><div class="donor-bar" role="img" aria-label="QC 0.79, ON_NORTHEAST 0.21"><span class="donor-seg donor-seg-0" style="width:79.00%" title="QC 0.79"></span><span class="donor-seg donor-seg-1" style="width:21.00%" title="ON_NORTHEAST 0.21"></span></div><div class="donor-legend"><span class="donor-item"><span class="donor-dot donor-seg-0"></span>QC 0.79</span><span class="donor-item"><span class="donor-dot donor-seg-1"></span>ON_NORTHEAST 0.21</span></div></td></tr></tbody></table></div>
 </section>
 
 <section aria-labelledby="sec-method">
@@ -248,8 +540,8 @@ were committed on 26 December 2026, after the change itself but before any of th
 <h3>Limits</h3>
 <ul class="limits">
   <li>This is one event in two provinces, so ordinary regression standard errors would understate uncertainty.</li>
-  <li>It can only find large effects. "Effect found" needed more than 2.80% in size, and earlier
-  research expected 1 to 2%. The range is too wide for "No meaningful effect" to be called either. Both were written
+  <li>It can only find large effects. &ldquo;Effect found&rdquo; needed more than 2.80% in size, and earlier
+  research expected 1 to 2%. The range is too wide for &ldquo;No meaningful effect&rdquo; to be called either. Both were written
   down before the data was opened.</li>
   <li>The answer depends on which earlier years count as normal. Every one from 2021 to 2025 came out negative. A check
   added after the result, with only recent years, gives +1.28% (from 2016) to
@@ -279,19 +571,244 @@ Hydro-Quebec, Statistics Canada, Environment and Climate Change Canada.</p>
 <div id="tip" role="status" aria-live="polite"></div>
 <script>
 (()=>{
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+
+// 1. Theme toggle
+const themeBtn=document.getElementById('theme-toggle');
+const themeMeta=document.querySelector('meta[name="theme-color"]:not([media])');
+const syncThemeUI=()=>{
+  if(!themeBtn)return;
+  const root=document.documentElement;
+  const explicit=root.dataset.theme;
+  const dark=explicit?explicit==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  themeBtn.setAttribute('aria-pressed',String(dark));
+  themeBtn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+  const lbl=themeBtn.querySelector('.theme-lbl');
+  if(lbl)lbl.textContent=dark?'Light theme':'Dark theme';
+  if(themeMeta)themeMeta.content=dark?'#0B1120':'#F8FAFC';
+};
+if(themeBtn){
+  syncThemeUI();
+  themeBtn.addEventListener('click',()=>{
+    const root=document.documentElement;
+    const explicit=root.dataset.theme;
+    const isDark=explicit?explicit==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    const next=isDark?'light':'dark';
+    root.dataset.theme=next;
+    try{localStorage.setItem('lcc-theme',next);}catch(_){}
+    syncThemeUI();
+  });
+}
+
+// 2. Single orchestrated 2026 mark settle
 const mark=document.getElementById('mark-2026');
-if(mark&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof mark.animate==='function'){
+if(mark&&!reduced&&typeof mark.animate==='function'){
   const dx=Number(mark.dataset.dx||0);
   mark.animate(
-    [{transform:`translate(${dx}px,-8px)`},{transform:'translate(0px,0px)'}],
-    {duration:380,easing:'cubic-bezier(0.23,1,0.32,1)',fill:'backwards'}
+    [{transform:`translate(${dx}px,-8px)`,opacity:0.4},{transform:'translate(0px,0px)',opacity:1}],
+    {duration:360,easing:'cubic-bezier(0.23,1,0.32,1)',fill:'backwards'}
   );
 }
+
+// 3. Interactive Placebo Permutation Explorer
+const pDataEl=document.getElementById('placebo-data');
+if(pDataEl){
+  const pData=JSON.parse(pDataEl.textContent);
+  const items=pData.items;
+  const realPct=pData.real_pct;
+  const nFake=pData.n_fake;
+  const byYr=new Map(items.map(d=>[d.year,d]));
+  const ring=document.getElementById('placebo-ring');
+  const barsEl=document.getElementById('placebo-bars');
+  const sortBtns=document.querySelectorAll('[data-placebo-sort]');
+  const elYr=document.getElementById('p-read-yr');
+  const elEst=document.getElementById('p-read-est');
+  const elRank=document.getElementById('p-read-rank');
+  const elCmp=document.getElementById('p-read-cmp');
+  const orderNote=document.getElementById('perm-order-note');
+  let mode='effect';
+  let activeYear=2026;
+
+  const selectYear=yr=>{
+    const d=byYr.get(yr);
+    if(!d)return;
+    activeYear=yr;
+    if(ring){
+      ring.setAttribute('cx',d.cx.toFixed(1));
+      ring.setAttribute('cy',d.cy.toFixed(1));
+      ring.setAttribute('r',d.is_real?'11.5':'9.5');
+      ring.setAttribute('stroke',d.is_real?'var(--dusk)':'var(--blue)');
+      ring.style.opacity='1';
+    }
+    if(elYr){
+      elYr.textContent=d.is_real?'2026 (Treatment)':d.year+' (Placebo)';
+      elYr.className='readout-v '+(d.is_real?'is-2026':'is-blue');
+    }
+    if(elEst){
+      elEst.textContent=fmt(d.val);
+      elEst.className='readout-v '+(d.is_real?'is-2026':'');
+    }
+    if(elRank)elRank.textContent='#'+d.mag_rank+' of '+items.length+' by |shift|';
+    if(elCmp){
+      if(d.is_real){
+        elCmp.textContent=pData.as_large+' of '+nFake+' ordinary years >= |2026|';
+      }else{
+        const cmp=Math.abs(d.val)>=Math.abs(realPct)?'At least as large as 2026':'Smaller than 2026';
+        elCmp.textContent=cmp;
+      }
+    }
+    if(barsEl){
+      for(const btn of barsEl.children){
+        const active=Number(btn.dataset.year)===yr;
+        btn.classList.toggle('is-active',active);
+        btn.setAttribute('aria-pressed',String(active));
+      }
+    }
+  };
+
+  const renderBars=()=>{
+    if(!barsEl)return;
+    const sorted=[...items].sort((a,b)=>mode==='effect'?(a.val-b.val||a.year-b.year):(a.year-b.year));
+    const maxAbs=Math.max(...items.map(d=>Math.abs(d.val)),0.5);
+    const frag=document.createDocumentFragment();
+    for(const d of sorted){
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='perm-btn'+(d.is_real?' is-2026':'')+(d.year===activeYear?' is-active':'');
+      btn.dataset.year=String(d.year);
+      btn.setAttribute('aria-pressed',String(d.year===activeYear));
+      btn.setAttribute('aria-label',`${d.year} (${d.is_real?'treatment':'ordinary year'}): ${fmt(d.val)}, rank ${d.mag_rank} of ${items.length} by magnitude`);
+      const hPct=Math.max(4,(Math.abs(d.val)/maxAbs)*46);
+      const topPct=d.val>=0?(50-hPct):50;
+      btn.innerHTML=`<span class="perm-track"><span class="perm-zero" style="top:50%"></span><span class="perm-fill" style="top:${topPct.toFixed(1)}%;height:${hPct.toFixed(1)}%"></span></span><span class="perm-yr">${d.is_real?'26':String(d.year).slice(-2)}</span>`;
+      btn.addEventListener('click',()=>selectYear(d.year));
+      btn.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)selectYear(d.year);});
+      frag.appendChild(btn);
+    }
+    barsEl.replaceChildren(frag);
+    if(orderNote){
+      orderNote.textContent=mode==='effect'
+        ?'Ordered by signed daily shift (most negative to most positive). Click any year.'
+        :'Ordered chronologically (2007 to 2026), showing the 2021 to 2025 negative drift.';
+    }
+  };
+
+  for(const btn of sortBtns){
+    btn.addEventListener('click',()=>{
+      mode=btn.dataset.placeboSort;
+      for(const b of sortBtns)b.setAttribute('aria-pressed',String(b===btn));
+      renderBars();
+    });
+  }
+
+  for(const dot of document.querySelectorAll('.placebo-dot')){
+    const yr=Number(dot.dataset.year);
+    dot.addEventListener('click',()=>selectYear(yr));
+    dot.addEventListener('focus',()=>selectYear(yr));
+    dot.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)selectYear(yr);});
+    dot.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();selectYear(yr);}
+    });
+  }
+  renderBars();
+  selectYear(2026);
+}
+
+// 4. Synchronized 24-Hour Load-Shift Scrubber (BC vs. Alberta)
+const hDataEl=document.getElementById('hourly-data');
+if(hDataEl){
+  const hData=JSON.parse(hDataEl.textContent);
+  const slider=document.getElementById('hour-scrubber');
+  const elHr=document.getElementById('h-read-hr');
+  const elBc=document.getElementById('h-read-bc');
+  const elAb=document.getElementById('h-read-ab');
+  const elEnv=document.getElementById('h-read-env');
+  const jumpBtns=document.querySelectorAll('[data-jump-hour]');
+
+  const setHour=hr=>{
+    hr=Math.max(0,Math.min(23,Number(hr)));
+    if(slider&&Number(slider.value)!==hr)slider.value=String(hr);
+    const bcVal=hData.BC.values[hr];
+    const abVal=hData.AB.values[hr];
+    const maxAbs=Math.max(Math.abs(bcVal),Math.abs(abVal));
+    const margin=hData.limit-maxAbs;
+    if(elHr)elHr.textContent=hr+':00 local';
+    if(elBc)elBc.textContent=fmt(bcVal);
+    if(elAb)elAb.textContent=fmt(abVal);
+    if(elEnv){
+      elEnv.textContent=margin>=0
+        ?`${margin.toFixed(2)} pp inside ±${hData.limit.toFixed(2)}%`
+        :`${Math.abs(margin).toFixed(2)} pp outside ±${hData.limit.toFixed(2)}%`;
+    }
+    for(const code of ['BC','AB']){
+      const cfg=hData[code];
+      const cx=cfg.xs[hr].toFixed(1);
+      const cy=cfg.ys[hr].toFixed(1);
+      const line=document.getElementById('sync-line-'+code);
+      const dot=document.getElementById('sync-dot-'+code);
+      const badge=document.getElementById('hour-stat-'+code);
+      if(line){line.setAttribute('x1',cx);line.setAttribute('x2',cx);}
+      if(dot){dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);}
+      if(badge)badge.textContent=`${hr}:00 ${fmt(cfg.values[hr])}`;
+    }
+    for(const btn of jumpBtns){
+      const active=Number(btn.dataset.jumpHour)===hr;
+      btn.classList.toggle('is-active',active);
+      btn.setAttribute('aria-pressed',String(active));
+    }
+  };
+
+  if(slider)slider.addEventListener('input',e=>setHour(e.target.value));
+  for(const btn of jumpBtns){
+    btn.addEventListener('click',()=>setHour(btn.dataset.jumpHour));
+  }
+  for(const hit of document.querySelectorAll('[data-sync-hour]')){
+    const hr=Number(hit.dataset.syncHour);
+    hit.addEventListener('click',()=>setHour(hr));
+    hit.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)setHour(hr);});
+  }
+  setHour(hData.default_hour);
+}
+
+// 5. Leave-One-Out interactive highlight
+const looItems=document.querySelectorAll('[data-loo-year]');
+if(looItems.length){
+  const looRead=document.getElementById('loo-readout');
+  const setLoo=yr=>{
+    for(const el of looItems){
+      const match=el.dataset.looYear===yr;
+      if(el.tagName==='BUTTON'&&el.parentElement)el.parentElement.classList.toggle('is-active',match);
+      if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',String(match));
+      if(el.tagName==='circle'){
+        el.setAttribute('r',match?'5.5':'3.8');
+        el.setAttribute('fill',match?'var(--dusk)':'var(--blue)');
+      }
+      if(match&&el.dataset.looVal&&looRead){
+        looRead.textContent=`Without ${yr}: ${el.dataset.looVal}`;
+      }
+    }
+  };
+  for(const el of looItems){
+    const yr=el.dataset.looYear;
+    el.addEventListener('pointerenter',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)setLoo(yr);});
+    el.addEventListener('click',()=>setLoo(yr));
+    el.addEventListener('focus',()=>setLoo(yr));
+    if(el.tagName==='circle'){
+      el.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();setLoo(yr);}
+      });
+    }
+  }
+}
+
+// 6. Floating hover tooltip for data-tip targets
 const tip=document.getElementById('tip');
 if(!tip)return;
 const hide=()=>{tip.style.display='none'};
 document.addEventListener('pointermove',e=>{
-  const t=e.target&&e.target.dataset&&e.target.dataset.tip;
+  const target=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;
+  const t=target&&target.dataset&&target.dataset.tip;
   if(!t){hide();return;}
   tip.textContent=t;
   tip.style.display='block';
@@ -300,7 +817,10 @@ document.addEventListener('pointermove',e=>{
   tip.style.left=left+'px';
   tip.style.top=top+'px';
 });
-document.addEventListener('pointerdown',e=>{if(!e.target||!e.target.dataset||!e.target.dataset.tip)hide();});
+document.addEventListener('pointerdown',e=>{
+  const target=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;
+  if(!target)hide();
+});
 window.addEventListener('scroll',hide,{passive:true});
 })();
 </script>
